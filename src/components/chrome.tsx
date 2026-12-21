@@ -119,21 +119,23 @@ export function Preloader() {
     <AnimatePresence>
       {!done && (
         <motion.div
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-ink"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-paper"
           exit={{ y: "-100%" }}
           transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
         >
-          <div className="font-display text-6xl text-bone sm:text-7xl">
-            {count}
-            <span className="text-flame">%</span>
+          <div className="arch flex h-44 w-32 flex-col items-center justify-end overflow-hidden border border-line bg-cream pb-6">
+            <div className="font-display text-5xl text-char">
+              {count}
+              <span className="text-flame">%</span>
+            </div>
           </div>
-          <div className="mt-4 h-[3px] w-48 overflow-hidden rounded bg-white/10">
+          <div className="mt-6 h-[3px] w-48 overflow-hidden rounded bg-char/10">
             <div
               className="h-full bg-flame transition-[width] duration-100"
               style={{ width: `${count}%` }}
             />
           </div>
-          <p className="mt-4 text-xs uppercase tracking-[0.35em] text-fog">
+          <p className="mt-4 text-xs uppercase tracking-[0.35em] text-smoke">
             Michael Akinbodewa
           </p>
         </motion.div>
@@ -254,14 +256,44 @@ export function Reveal({
   );
 }
 
+/** Arch image reveal: the frame opens upward with an arch clip. */
+export function ArchReveal({
+  children,
+  delay = 0,
+  className = "",
+}: {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={
+        reduce
+          ? false
+          : { clipPath: "inset(100% 0% 0% 0% round 999px 999px 28px 28px)" }
+      }
+      whileInView={{ clipPath: "inset(0% 0% 0% 0% round 999px 999px 28px 28px)" }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 1.1, delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export function SectionHeading({
   eyebrow,
   title,
   sub,
+  dark = false,
 }: {
   eyebrow: string;
   title: ReactNode;
   sub?: string;
+  dark?: boolean;
 }) {
   return (
     <div className="mb-12 sm:mb-16">
@@ -272,13 +304,21 @@ export function SectionHeading({
         </p>
       </Reveal>
       <Reveal delay={0.08}>
-        <h2 className="font-display mt-5 text-4xl leading-[1.02] text-bone uppercase sm:text-6xl lg:text-7xl">
+        <h2
+          className={`font-display mt-5 text-4xl leading-[1.02] uppercase sm:text-6xl lg:text-7xl ${
+            dark ? "text-paper" : "text-char"
+          }`}
+        >
           {title}
         </h2>
       </Reveal>
       {sub && (
         <Reveal delay={0.16}>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-fog sm:text-lg">
+          <p
+            className={`mt-5 max-w-2xl text-base leading-relaxed sm:text-lg ${
+              dark ? "text-paper/70" : "text-smoke"
+            }`}
+          >
             {sub}
           </p>
         </Reveal>
@@ -290,7 +330,7 @@ export function SectionHeading({
 const NAV = [
   { label: "Work", href: "#work" },
   { label: "Services", href: "#services" },
-  { label: "Process", href: "#process" },
+  { label: "Tools", href: "#tools" },
   { label: "About", href: "#about" },
   { label: "FAQ", href: "#faq" },
 ];
@@ -308,20 +348,20 @@ export function Header() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
         scrolled
-          ? "border-b border-line bg-ink/85 backdrop-blur-xl"
+          ? "border-b border-line bg-paper/85 backdrop-blur-xl"
           : "border-b border-transparent bg-transparent"
       }`}
     >
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">
         <a href="#top" className="group flex items-center gap-3" aria-label="Home">
-          <span className="font-display flex h-10 w-10 items-center justify-center rounded-xl bg-flame text-lg text-ink transition-transform duration-300 group-hover:rotate-[-6deg]">
+          <span className="arch-sm font-display flex h-11 w-9 items-end justify-center bg-char pb-1.5 text-lg text-paper transition-transform duration-300 group-hover:-rotate-6">
             A
           </span>
           <span className="leading-none">
-            <span className="font-display block text-lg tracking-wide text-bone">
+            <span className="font-display block text-lg tracking-wide text-char">
               AIMCREA8
             </span>
-            <span className="hidden text-[10px] uppercase tracking-[0.28em] text-fog min-[420px]:block">
+            <span className="hidden text-[10px] uppercase tracking-[0.28em] text-smoke min-[420px]:block">
               Michael Akinbodewa
             </span>
           </span>
@@ -331,7 +371,7 @@ export function Header() {
             <a
               key={item.href}
               href={item.href}
-              className="group relative text-sm font-medium text-bone/85 transition hover:text-bone"
+              className="group relative text-sm font-medium text-char/75 transition hover:text-char"
             >
               {item.label}
               <span className="absolute -bottom-1.5 left-0 h-[2px] w-0 bg-flame transition-all duration-300 group-hover:w-full" />
@@ -342,7 +382,7 @@ export function Header() {
           <Magnetic className="hidden sm:inline-block">
             <a
               href="#contact"
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-flame px-4 py-2.5 text-[13px] font-semibold text-ink transition hover:bg-ember sm:px-5 sm:text-sm"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-flame px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_10px_30px_-10px_rgba(249,115,22,0.7)] transition hover:bg-ember sm:px-5 sm:text-sm"
             >
               Start a project
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -358,7 +398,7 @@ export function Header() {
           </Magnetic>
           <button
             onClick={() => setOpen((v) => !v)}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-bone lg:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white/70 text-char lg:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
           >
@@ -379,7 +419,7 @@ export function Header() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-line bg-ink/95 backdrop-blur-xl lg:hidden"
+            className="overflow-hidden border-t border-line bg-paper/95 backdrop-blur-xl lg:hidden"
             aria-label="Mobile"
           >
             <div className="space-y-1 px-5 py-4">
@@ -391,7 +431,7 @@ export function Header() {
                   initial={{ opacity: 0, x: -16 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.05 * i }}
-                  className="font-display block rounded-xl px-3 py-3 text-2xl uppercase text-bone hover:bg-white/5"
+                  className="font-display block rounded-2xl px-3 py-3 text-2xl uppercase text-char hover:bg-cream"
                 >
                   {item.label}
                 </motion.a>
@@ -399,7 +439,7 @@ export function Header() {
               <a
                 href="#contact"
                 onClick={() => setOpen(false)}
-                className="mt-3 block rounded-full bg-flame px-5 py-3.5 text-center font-semibold text-ink"
+                className="mt-3 block rounded-full bg-flame px-5 py-3.5 text-center font-semibold text-white"
               >
                 Start a project
               </a>
@@ -430,81 +470,102 @@ function LagosClock() {
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-line bg-coal">
-      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="font-display text-4xl uppercase leading-none text-bone sm:text-5xl">
-              Let us build
-              <br />
-              <span className="text-flame">your next win.</span>
-            </p>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-fog">
-              Websites, designs, and videos that turn scrollers into clients.
-              Based in Lagos, working with brands everywhere.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-x-14 gap-y-6 text-sm">
-            <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-fog">
-                Explore
+    <footer className="relative bg-paper px-3 pt-6 sm:px-5">
+      <div className="arch-panel relative overflow-hidden bg-char">
+        <div className="mx-auto max-w-7xl px-5 pb-12 pt-24 sm:px-8 sm:pt-32">
+          <div className="flex flex-col items-center text-center">
+            <Reveal>
+              <p className="font-display text-5xl uppercase leading-[0.95] text-paper sm:text-7xl">
+                Let us build
+                <br />
+                <span className="text-flame">your next win.</span>
               </p>
-              <ul className="space-y-2">
-                {NAV.map((n) => (
-                  <li key={n.href}>
-                    <a href={n.href} className="text-bone/85 transition hover:text-flame">
-                      {n.label}
+            </Reveal>
+            <Reveal delay={0.1}>
+              <Magnetic className="mt-9">
+                <a
+                  href="https://wa.me/2349032811254?text=Hi%20Dev%2C%20I%20want%20to%20start%20a%20project."
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2.5 rounded-full bg-flame px-8 py-4 font-semibold text-white transition hover:bg-ember"
+                >
+                  Chat on WhatsApp
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+                    <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </a>
+              </Magnetic>
+            </Reveal>
+          </div>
+          <div className="mt-16 flex flex-col gap-8 border-t border-paper/10 pt-10 lg:flex-row lg:items-start lg:justify-between">
+            <div>
+              <p className="font-display text-2xl uppercase text-paper">AIMCREA8</p>
+              <p className="mt-2 max-w-xs text-sm leading-relaxed text-paper/60">
+                Websites, designs, and videos that turn scrollers into clients.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-x-14 gap-y-6 text-sm">
+              <div>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-paper/50">
+                  Explore
+                </p>
+                <ul className="space-y-2">
+                  {NAV.map((n) => (
+                    <li key={n.href}>
+                      <a href={n.href} className="text-paper/80 transition hover:text-flame">
+                        {n.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-paper/50">
+                  Connect
+                </p>
+                <ul className="space-y-2">
+                  <li>
+                    <a href="https://wa.me/2349032811254" target="_blank" rel="noreferrer" className="text-paper/80 transition hover:text-flame">
+                      WhatsApp
                     </a>
                   </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-fog">
-                Connect
-              </p>
-              <ul className="space-y-2">
-                <li>
-                  <a href="https://wa.me/2349032811254" target="_blank" rel="noreferrer" className="text-bone/85 transition hover:text-flame">
-                    WhatsApp
-                  </a>
-                </li>
-                <li>
-                  <a href="mailto:aimdev.xyz@gmail.com" className="text-bone/85 transition hover:text-flame">
-                    Email
-                  </a>
-                </li>
-                <li>
-                  <a href="https://www.linkedin.com/in/michael-akinbodewa-8a3908457/" target="_blank" rel="noreferrer" className="text-bone/85 transition hover:text-flame">
-                    LinkedIn
-                  </a>
-                </li>
-                <li>
-                  <a href="https://www.instagram.com/aimcrea8/" target="_blank" rel="noreferrer" className="text-bone/85 transition hover:text-flame">
-                    Instagram
-                  </a>
-                </li>
-                <li>
-                  <a href="https://x.com/Faithfundedx" target="_blank" rel="noreferrer" className="text-bone/85 transition hover:text-flame">
-                    X
-                  </a>
-                </li>
-              </ul>
+                  <li>
+                    <a href="mailto:aimdev.xyz@gmail.com" className="text-paper/80 transition hover:text-flame">
+                      Email
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://www.linkedin.com/in/michael-akinbodewa-8a3908457/" target="_blank" rel="noreferrer" className="text-paper/80 transition hover:text-flame">
+                      LinkedIn
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://www.instagram.com/aimcrea8/" target="_blank" rel="noreferrer" className="text-paper/80 transition hover:text-flame">
+                      Instagram
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://x.com/Faithfundedx" target="_blank" rel="noreferrer" className="text-paper/80 transition hover:text-flame">
+                      X
+                    </a>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
+          <div className="mt-12 flex flex-col gap-3 border-t border-paper/10 pt-6 text-xs text-paper/50 sm:flex-row sm:items-center sm:justify-between">
+            <p>© 2026 Michael Akinbodewa. All rights reserved.</p>
+            <p>
+              Lagos, Nigeria · <LagosClock />
+            </p>
+          </div>
         </div>
-        <div className="mt-12 flex flex-col gap-3 border-t border-line pt-6 text-xs text-fog sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Michael Akinbodewa. All rights reserved.</p>
-          <p>
-            Lagos, Nigeria · <LagosClock />
-          </p>
+        <div
+          aria-hidden
+          className="font-display pointer-events-none absolute -bottom-8 left-0 right-0 text-center text-[19vw] leading-none text-paper/[0.04] select-none"
+        >
+          AIMCREA8
         </div>
-      </div>
-      <div
-        aria-hidden
-        className="font-display pointer-events-none absolute -bottom-8 left-0 right-0 text-center text-[19vw] leading-none text-white/[0.03] select-none"
-      >
-        AIMCREA8
       </div>
     </footer>
   );

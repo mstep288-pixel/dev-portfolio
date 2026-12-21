@@ -3,15 +3,14 @@
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { SectionHeading, Reveal, Magnetic } from "./chrome";
+import { SectionHeading, Reveal, Magnetic, ArchReveal } from "./chrome";
 
 const SERVICES = [
   {
     n: "01",
     title: "Website Development",
     result: "More bookings. More showings.",
-    body: "Booking websites for clinics, realtors, and service brands with no site or a site that does not convert. Fast, premium, and built around one clear action.",
-    deliverables: ["Booking homepage and landing pages", "WhatsApp and calendar booking flow", "Mobile first, fast loading build", "Copy that sells the outcome"],
+    deliverables: ["Booking pages", "WhatsApp flow", "Fast mobile build", "Copy that sells"],
     icon: (
       <path d="M4 5h16v11H4zM4 9h16M8 20h8M12 16v4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     ),
@@ -20,8 +19,7 @@ const SERVICES = [
     n: "02",
     title: "Graphic and Carousel Design",
     result: "Content people save and share.",
-    body: "Social carousels, flyers, and brand graphics with a consistent premium system. One idea per slide, strong hooks, and a call to action that gets replies.",
-    deliverables: ["Instagram and X carousel series", "Flyers and LinkedIn graphics", "Brand templates you can reuse", "Launch and campaign visuals"],
+    deliverables: ["Carousel series", "Flyers", "Brand templates", "Launch visuals"],
     icon: (
       <path d="M5 4h11v16H5zM16 8h3v12h-3M8 9h5M8 13h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     ),
@@ -29,9 +27,8 @@ const SERVICES = [
   {
     n: "03",
     title: "Illustration and Book Design",
-    result: "Books and content with a face people remember.",
-    body: "Illustrated covers, book layouts, and illustrated content series. A distinct visual world for your book or brand, drawn to stand out in any feed or shelf.",
-    deliverables: ["Book cover illustration and design", "Interior layout and typesetting", "Illustrated content series", "Character and scene illustration"],
+    result: "A face people remember.",
+    deliverables: ["Book covers", "Interior layout", "Illustrated series", "Characters and scenes"],
     icon: (
       <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8l2 2-2 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     ),
@@ -39,9 +36,8 @@ const SERVICES = [
   {
     n: "04",
     title: "Social Media and Video Editing",
-    result: "Short-form video that holds attention.",
-    body: "Content systems and editing for brands that post to grow. Hooks in the first three seconds, premium captions, dense motion, and a posting rhythm that compounds.",
-    deliverables: ["Short-form video editing and motion", "Documentary and countdown formats", "Content calendar and posting system", "Captions, hooks, and retention edits"],
+    result: "Video that holds attention.",
+    deliverables: ["Short-form editing", "Motion design", "Content system", "Hooks and captions"],
     icon: (
       <path d="M4 6h16v12H4zM4 6l4 4M9 6l4 4M14 6l4 4M10 14.5l5-2.5-5-2.5z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     ),
@@ -50,199 +46,152 @@ const SERVICES = [
 
 export function Services() {
   return (
-    <section id="services" className="grain relative overflow-hidden bg-coal">
-      <div className="absolute inset-0 -z-0 opacity-[0.14]">
-        <Image
-          src="/images/services-illustration.jpg"
-          alt=""
-          fill
-          className="object-cover"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-coal via-transparent to-coal" />
-      </div>
+    <section id="services" className="grain relative overflow-hidden bg-cream">
+      <div
+        aria-hidden
+        className="arch-panel pointer-events-none absolute -top-40 right-[3%] h-[480px] w-[300px] bg-paper/70"
+      />
       <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
         <SectionHeading
           eyebrow="Services"
           title={
             <>
-              Four ways I help you <span className="text-flame">win clients</span>
+              Four ways to <span className="text-flame">win clients</span>
             </>
           }
-          sub="Pick one or combine them. Every service is sold on the result first: bookings, showings, saves, shares, and sales."
         />
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {SERVICES.map((s, i) => (
-            <Reveal key={s.n} delay={i * 0.08}>
-              <article className="group relative h-full overflow-hidden rounded-3xl border border-line bg-panel/90 p-7 backdrop-blur transition-colors duration-500 hover:border-flame/60 sm:p-9">
-                <div
-                  aria-hidden
-                  className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-flame/10 blur-2xl transition-all duration-700 group-hover:bg-flame/25"
-                />
-                <div className="relative">
-                  <div className="flex items-start justify-between">
-                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-flame/40 bg-flame/10 text-flame transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110">
-                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden>
-                        {s.icon}
-                      </svg>
+            <Reveal key={s.n} delay={i * 0.08} className="h-full">
+              <article className="group flex h-full flex-col items-center rounded-[28px] border border-line bg-white px-6 pb-8 pt-10 text-center shadow-[0_24px_50px_-36px_rgba(28,27,25,0.45)] transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_40px_70px_-40px_rgba(28,27,25,0.5)]">
+                <span className="arch-sm flex h-20 w-16 items-end justify-center bg-cream pb-3 text-flame transition-colors duration-500 group-hover:bg-flame group-hover:text-white">
+                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden>
+                    {s.icon}
+                  </svg>
+                </span>
+                <span className="mt-5 text-[11px] font-bold uppercase tracking-[0.3em] text-smoke">
+                  {s.n}
+                </span>
+                <h3 className="font-display mt-2 text-2xl uppercase leading-tight text-char">
+                  {s.title}
+                </h3>
+                <p className="mt-2 font-semibold text-flame">{s.result}</p>
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  {s.deliverables.map((d) => (
+                    <span
+                      key={d}
+                      className="rounded-full bg-cream px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider text-char/75"
+                    >
+                      {d}
                     </span>
-                    <span className="font-display text-5xl text-white/[0.07] transition-colors duration-500 group-hover:text-flame/25">
-                      {s.n}
-                    </span>
-                  </div>
-                  <h3 className="font-display mt-6 text-3xl uppercase leading-tight text-bone">
-                    {s.title}
-                  </h3>
-                  <p className="mt-2 font-semibold text-flame">{s.result}</p>
-                  <p className="mt-3 leading-relaxed text-fog">{s.body}</p>
-                  <ul className="mt-6 space-y-2.5">
-                    {s.deliverables.map((d) => (
-                      <li key={d} className="flex items-start gap-2.5 text-sm text-bone/85">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="mt-0.5 shrink-0 text-flame" aria-hidden>
-                          <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                        {d}
-                      </li>
-                    ))}
-                  </ul>
-                  <a
-                    href="#contact"
-                    className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-bone transition hover:text-flame"
-                  >
-                    Start with this
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
-                      <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </a>
+                  ))}
                 </div>
+                <a
+                  href="#contact"
+                  className="mt-auto inline-flex items-center gap-2 pt-7 text-sm font-semibold text-char transition hover:text-flame"
+                >
+                  Start with this
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
+                    <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </a>
               </article>
             </Reveal>
           ))}
         </div>
+        <Reveal delay={0.15}>
+          <div className="arch relative mx-auto mt-14 max-w-3xl overflow-hidden border border-line shadow-[0_40px_80px_-48px_rgba(28,27,25,0.55)]">
+            <Image
+              src="/images/services-illustration.jpg"
+              alt="Illustration of the four creative services orbiting one studio"
+              width={1200}
+              height={700}
+              className="aspect-[16/8] w-full object-cover"
+            />
+          </div>
+        </Reveal>
       </div>
     </section>
   );
 }
 
 const PROCESS = [
-  {
-    n: "01",
-    title: "Tell me the goal",
-    body: "Message me on WhatsApp with what you sell and who it is for. I reply within a day with honest next steps, no pressure.",
-  },
-  {
-    n: "02",
-    title: "See the direction",
-    body: "You get a clear concept first: a homepage mockup, a carousel direction, or an edit sample from your own material. You approve before we build.",
-  },
-  {
-    n: "03",
-    title: "Build and refine",
-    body: "I build the full piece and refine with your feedback. Premium standard, fast turnaround, and updates you can actually see.",
-  },
-  {
-    n: "04",
-    title: "Launch and grow",
-    body: "Your site goes live or your content starts posting. Then we measure replies, bookings, and saves, and double down on what works.",
-  },
+  { n: "01", title: "Tell me the goal", body: "One WhatsApp message. Reply within a day." },
+  { n: "02", title: "See the direction", body: "Mockup, style, or sample first. You approve." },
+  { n: "03", title: "Build and refine", body: "Premium build, visible progress, your feedback in." },
+  { n: "04", title: "Launch and grow", body: "Go live. Measure bookings. Double down." },
 ];
 
 export function Process() {
   return (
-    <section id="process" className="bg-ink">
-      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
-        <SectionHeading
-          eyebrow="Process"
-          title={
-            <>
-              Simple steps. <span className="text-flame">Serious output.</span>
-            </>
-          }
-        />
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {PROCESS.map((p, i) => (
-            <Reveal key={p.n} delay={i * 0.1}>
-              <article className="group relative h-full rounded-3xl border border-line bg-panel p-7 transition-colors duration-500 hover:border-flame/60">
-                <span className="font-display text-outline-flame text-6xl leading-none">
-                  {p.n}
-                </span>
-                <h3 className="font-display mt-5 text-2xl uppercase text-bone">{p.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-fog">{p.body}</p>
-                {i < PROCESS.length - 1 && (
-                  <svg
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden
-                    className="absolute -right-3 top-10 z-10 hidden text-flame lg:block"
-                  >
-                    <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                )}
-              </article>
-            </Reveal>
-          ))}
+    <section id="process" className="bg-paper px-3 pt-4 sm:px-5">
+      <div className="arch-panel relative overflow-hidden bg-char">
+        <div className="mx-auto max-w-7xl px-5 pb-20 pt-24 sm:px-8 sm:pb-24 sm:pt-32">
+          <SectionHeading
+            dark
+            eyebrow="Process"
+            title={
+              <>
+                Simple. Fast. <span className="text-flame">Premium.</span>
+              </>
+            }
+          />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {PROCESS.map((p, i) => (
+              <Reveal key={p.n} delay={i * 0.1} className="h-full">
+                <article className="group h-full rounded-[28px] border border-paper/10 bg-char2 p-7 text-center transition-colors duration-500 hover:border-flame/60">
+                  <span className="arch-sm mx-auto flex h-20 w-16 items-end justify-center bg-paper/[0.06] pb-3">
+                    <span className="font-display text-outline-paper text-3xl leading-none transition-all duration-500 group-hover:text-flame group-hover:[-webkit-text-stroke:0px]">
+                      {p.n}
+                    </span>
+                  </span>
+                  <h3 className="font-display mt-6 text-2xl uppercase text-paper">{p.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-paper/65">{p.body}</p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-const SKILLS = [
-  "Next.js",
-  "React",
-  "TypeScript",
-  "Tailwind CSS",
-  "GSAP Animation",
-  "Canva Design Systems",
-  "Motion Design",
-  "Video Editing",
-  "Carousel Strategy",
-  "Social Content Systems",
-  "Illustration",
-  "Book Layout",
-];
-
 export function About() {
   return (
-    <section id="about" className="grain relative overflow-hidden bg-coal">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-2 lg:gap-16">
-        <div className="relative">
-          <Reveal>
-            <div className="relative overflow-hidden rounded-[2rem] border border-line">
-              <Image
-                src="/images/about-illustration.jpg"
-                alt="Illustration of Lagos at dusk with a designer at work"
-                width={1000}
-                height={750}
-                className="aspect-[4/3] w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
-              <p className="absolute bottom-5 left-5 right-5 text-sm font-medium text-bone">
-                Lagos built. Working with brands in the US, UK, and everywhere
-                attention turns into income.
-              </p>
-            </div>
-          </Reveal>
-          <Reveal delay={0.12}>
-            <div className="mt-6 flex items-center gap-5 rounded-3xl border border-line bg-panel p-5">
-              <Image
-                src="/images/dev-portrait.jpg"
-                alt="Portrait of Michael Akinbodewa"
-                width={160}
-                height={160}
-                className="h-20 w-20 rounded-2xl object-cover"
-              />
-              <div>
-                <p className="font-display text-xl uppercase text-bone">
-                  Michael Akinbodewa
-                </p>
-                <p className="mt-1 text-sm text-fog">
-                  Software Engineering, Federal University of Technology Akure,
-                  2026. CGPA 4.31/5.00.
-                </p>
+    <section id="about" className="grain relative overflow-hidden bg-paper">
+      <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-2 lg:gap-20">
+        <div className="relative mx-auto w-full max-w-[520px]">
+          <div className="flex items-end justify-center gap-5">
+            <ArchReveal className="w-[58%] shrink-0">
+              <div className="arch relative overflow-hidden border border-line shadow-[0_40px_80px_-44px_rgba(28,27,25,0.55)]">
+                <Image
+                  src="/images/dev-portrait.jpg"
+                  alt="Portrait of Michael Akinbodewa"
+                  width={700}
+                  height={933}
+                  className="aspect-[3/4] w-full object-cover object-top"
+                />
               </div>
+            </ArchReveal>
+            <ArchReveal delay={0.15} className="hidden w-[42%] shrink-0 min-[480px]:block">
+              <div className="arch relative overflow-hidden border border-line shadow-[0_30px_60px_-36px_rgba(28,27,25,0.5)]">
+                <Image
+                  src="/images/about-illustration.jpg"
+                  alt="Illustration of Lagos at dusk"
+                  width={560}
+                  height={840}
+                  className="aspect-[2/3] w-full object-cover"
+                />
+              </div>
+            </ArchReveal>
+          </div>
+          <Reveal delay={0.2}>
+            <div className="mx-auto mt-8 flex w-fit flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-full border border-line bg-white px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-char shadow-sm">
+              <span>FUTA 2026</span>
+              <span className="text-flame">4.31/5.00</span>
+              <span>Lagos</span>
+              <span className="text-flame">4 brands daily</span>
             </div>
           </Reveal>
         </div>
@@ -251,61 +200,43 @@ export function About() {
             eyebrow="About Dev"
             title={
               <>
-                Engineer by training. <span className="text-flame">Creator by obsession.</span>
+                Engineer. Creator. <span className="text-flame">Builder.</span>
               </>
             }
           />
           <Reveal>
-            <div className="-mt-6 space-y-5 leading-relaxed text-fog">
+            <div className="-mt-6 space-y-4 text-lg leading-relaxed text-smoke">
               <p>
-                I studied Software Engineering at FUTA and graduated in 2026,
-                but my real education came from building brands in public. I
-                run four of them daily: AIMCREA8 for booking websites,
-                God&apos;s Generals on @michaelgrowx, Build Kingdom Millions,
-                and Faith Forex on X.
+                Software Engineering graduate, FUTA 2026. I build brands in
+                public and run four of them daily.
               </p>
               <p>
-                That means everything I sell, I use myself first. The carousel
-                systems, the video hooks, the booking pages. If it does not
-                earn attention for my own brands, it does not go to a client.
+                Everything I sell, I use first. If it does not earn attention
+                for my brands, it never reaches a client.
               </p>
-              <p>
-                My standard is simple: premium or nothing. Fast pages, bold
-                type, motion with intent, and copy that leads with the result.
-                More bookings. More showings. More sales.
+              <p className="font-semibold text-char">
+                Premium or nothing. More bookings. More sales.
               </p>
             </div>
           </Reveal>
-          <Reveal delay={0.1}>
-            <div className="mt-8 flex flex-wrap gap-2">
-              {SKILLS.map((s) => (
-                <span
-                  key={s}
-                  className="rounded-full border border-line bg-panel px-4 py-2 text-xs font-medium uppercase tracking-wider text-bone/85 transition hover:border-flame hover:text-flame"
-                >
-                  {s}
-                </span>
-              ))}
-            </div>
-          </Reveal>
-          <Reveal delay={0.18}>
+          <Reveal delay={0.15}>
             <div className="mt-9 flex flex-wrap gap-4">
+              <Magnetic>
+                <a
+                  href="#contact"
+                  className="inline-flex rounded-full bg-flame px-7 py-3.5 font-semibold text-white shadow-[0_16px_40px_-12px_rgba(249,115,22,0.8)] transition hover:bg-ember"
+                >
+                  Work with me
+                </a>
+              </Magnetic>
               <Magnetic>
                 <a
                   href="https://www.linkedin.com/in/michael-akinbodewa-8a3908457/"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex rounded-full border border-bone/25 px-6 py-3 text-sm font-semibold text-bone transition hover:border-flame hover:text-flame"
+                  className="inline-flex rounded-full border border-char/20 bg-white px-7 py-3.5 font-semibold text-char transition hover:border-flame hover:text-flame"
                 >
-                  Connect on LinkedIn
-                </a>
-              </Magnetic>
-              <Magnetic>
-                <a
-                  href="#contact"
-                  className="inline-flex rounded-full bg-flame px-6 py-3 text-sm font-semibold text-ink transition hover:bg-ember"
-                >
-                  Work with me
+                  LinkedIn
                 </a>
               </Magnetic>
             </div>
@@ -320,61 +251,63 @@ const BRANDS = [
   {
     handle: "@aimcrea8",
     name: "AIMCREA8",
-    what: "Booking websites for clinics and realtors. Turn Instagram DMs into bookings and showings.",
+    what: "Booking websites for clinics and realtors.",
     href: "https://www.instagram.com/aimcrea8/",
   },
   {
     handle: "@michaelgrowx",
     name: "God's Generals",
-    what: "Short-form documentary series. Top 10 countdowns with orbit intros and cinematic scenes.",
+    what: "Short documentary series, built for retention.",
     href: "https://www.instagram.com/michaelgrowx/",
   },
   {
     handle: "@buildkingdommillions",
     name: "Build Kingdom Millions",
-    what: "Kingdom business brand. Illustrated carousels on building wealth with biblical principles.",
+    what: "Kingdom business carousels, posted daily.",
     href: "https://www.instagram.com/buildkingdommillions/",
   },
   {
     handle: "@Faithfundedx",
     name: "Faith Forex",
-    what: "Trading education on X. Illustrated Smart Money Concepts lessons for Gold and GBP pairs.",
+    what: "Illustrated trading lessons on X.",
     href: "https://x.com/Faithfundedx",
   },
 ];
 
 export function Brands() {
   return (
-    <section className="bg-ink">
+    <section className="bg-cream">
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
         <SectionHeading
           eyebrow="Brands I Run"
           title={
             <>
-              I grow my own brands <span className="text-flame">every day</span>
+              Proven in public, <span className="text-flame">every day</span>
             </>
           }
-          sub="Four live brands, four content systems. The same playbook I bring to client work, proven in public."
         />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {BRANDS.map((b, i) => (
-            <Reveal key={b.handle} delay={i * 0.08}>
+            <Reveal key={b.handle} delay={i * 0.08} className="h-full">
               <a
                 href={b.href}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex h-full flex-col rounded-3xl border border-line bg-panel p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-flame/60"
+                className="group flex h-full flex-col items-center rounded-[28px] border border-line bg-white px-6 pb-8 pt-10 text-center shadow-[0_24px_50px_-38px_rgba(28,27,25,0.45)] transition-all duration-500 hover:-translate-y-2"
               >
-                <span className="text-xs font-semibold uppercase tracking-[0.22em] text-flame">
+                <span className="arch-sm flex h-16 w-14 items-end justify-center bg-cream pb-2.5 font-display text-xl text-flame transition-colors duration-500 group-hover:bg-char group-hover:text-paper">
+                  {b.name.charAt(0)}
+                </span>
+                <span className="mt-5 text-[11px] font-bold uppercase tracking-[0.22em] text-flame">
                   {b.handle}
                 </span>
-                <span className="font-display mt-3 text-2xl uppercase leading-tight text-bone">
+                <span className="font-display mt-2 text-2xl uppercase leading-tight text-char">
                   {b.name}
                 </span>
-                <span className="mt-3 flex-1 text-sm leading-relaxed text-fog">
+                <span className="mt-3 flex-1 text-sm leading-relaxed text-smoke">
                   {b.what}
                 </span>
-                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-bone transition group-hover:text-flame">
+                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-char transition group-hover:text-flame">
                   Visit brand
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
                     <path d="M7 17L17 7M9 7h8v8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -392,40 +325,44 @@ export function Brands() {
 const FAQS = [
   {
     q: "How much does a project cost?",
-    a: "It depends on scope, and I quote per project after a short chat about your goal. Booking websites, carousel systems, and video packages are priced as fixed packages where possible, so you know the number before we start. Message me on WhatsApp and I will give you a clear quote, not a vague range.",
+    a: "Fixed package pricing where possible, quoted clearly after a short chat. No vague ranges.",
   },
   {
     q: "How fast can you deliver?",
-    a: "A booking homepage concept can be ready in days. Carousel series and video edits turn around fast because the systems are already built. Exact timelines are agreed before we start, and I send visible progress as I build.",
+    a: "Homepage concepts in days. Carousels and edits turn around fast. Timelines agreed upfront.",
   },
   {
     q: "Do you offer revisions?",
-    a: "Yes. You approve the direction first (mockup, carousel style, or edit sample), then we refine the full build with your feedback. The goal is a final piece you are proud to post or launch.",
+    a: "Yes. You approve the direction first, then we refine until you are proud to launch it.",
   },
   {
     q: "How do we start?",
-    a: "Send a WhatsApp message with what you sell and who it is for. I reply within a day with next steps. If it is a fit, you see a concept first, then we build.",
+    a: "One WhatsApp message: what you sell, who it is for. I reply within a day.",
   },
   {
-    q: "Do you work with clients outside Nigeria?",
-    a: "Yes. I am based in Lagos and work remotely with brands in the US, UK, and beyond. My own brands serve international audiences, and all delivery happens online.",
+    q: "Do you work outside Nigeria?",
+    a: "Yes. Lagos based, working with brands in the US, UK, and beyond. Fully remote.",
   },
   {
-    q: "Can you handle design, video, and the website together?",
-    a: "That is the advantage of working with me. One person who can build the site, design the carousels, and edit the videos, so your brand looks like one premium system everywhere.",
+    q: "Site, design, and video together?",
+    a: "That is the advantage. One premium system across your whole brand.",
   },
 ];
 
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="bg-coal">
-      <div className="mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-28">
+    <section id="faq" className="relative overflow-hidden bg-paper">
+      <div
+        aria-hidden
+        className="arch-panel pointer-events-none absolute -top-32 right-[4%] h-[420px] w-[280px] bg-cream"
+      />
+      <div className="relative mx-auto max-w-4xl px-5 py-20 sm:px-8 sm:py-28">
         <SectionHeading
           eyebrow="FAQ"
           title={
             <>
-              Questions, <span className="text-flame">answered straight</span>
+              Answered <span className="text-flame">straight</span>
             </>
           }
         />
@@ -435,8 +372,8 @@ export function Faq() {
             return (
               <Reveal key={f.q} delay={i * 0.05}>
                 <div
-                  className={`overflow-hidden rounded-3xl border transition-colors duration-500 ${
-                    isOpen ? "border-flame/60 bg-panel" : "border-line bg-panel/60"
+                  className={`overflow-hidden rounded-[24px] border bg-white transition-colors duration-500 ${
+                    isOpen ? "border-flame/60 shadow-[0_24px_50px_-36px_rgba(249,115,22,0.6)]" : "border-line"
                   }`}
                 >
                   <button
@@ -444,14 +381,14 @@ export function Faq() {
                     aria-expanded={isOpen}
                     className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left sm:px-8"
                   >
-                    <span className="font-display text-lg uppercase tracking-wide text-bone sm:text-xl">
+                    <span className="font-display text-lg uppercase tracking-wide text-char sm:text-xl">
                       {f.q}
                     </span>
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-500 ${
                         isOpen
-                          ? "rotate-45 border-flame bg-flame text-ink"
-                          : "border-line text-bone"
+                          ? "rotate-45 border-flame bg-flame text-white"
+                          : "border-line text-char"
                       }`}
                     >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -467,7 +404,7 @@ export function Faq() {
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                       >
-                        <p className="px-6 pb-6 leading-relaxed text-fog sm:px-8">
+                        <p className="px-6 pb-6 leading-relaxed text-smoke sm:px-8">
                           {f.a}
                         </p>
                       </motion.div>
@@ -535,18 +472,8 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" className="grain relative overflow-hidden bg-ink">
-      <div className="absolute inset-0 opacity-[0.12]">
-        <Image
-          src="/images/hero-illustration.jpg"
-          alt=""
-          fill
-          className="object-cover"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink via-ink/60 to-ink" />
-      </div>
-      <div className="relative mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-2 lg:gap-16">
+    <section id="contact" className="grain relative overflow-hidden bg-cream">
+      <div className="relative mx-auto grid max-w-7xl items-start gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-2 lg:gap-16">
         <div>
           <SectionHeading
             eyebrow="Start a Project"
@@ -555,7 +482,7 @@ export function Contact() {
                 Tell me what you are <span className="text-flame">building</span>
               </>
             }
-            sub="One message is enough to start. Tell me what you sell, who it is for, and what result you want. I reply within a day."
+            sub="One message starts it. I reply within a day."
           />
           <Reveal>
             <div className="space-y-4">
@@ -563,30 +490,30 @@ export function Contact() {
                 href="https://wa.me/2349032811254?text=Hi%20Dev%2C%20I%20want%20to%20start%20a%20project."
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-4 rounded-3xl border border-line bg-panel/90 p-5 transition hover:border-flame/60"
+                className="flex items-center gap-4 rounded-[24px] border border-line bg-white p-5 shadow-[0_20px_44px_-34px_rgba(28,27,25,0.5)] transition hover:border-flame/60"
               >
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-flame text-ink">
+                <span className="arch-sm flex h-14 w-12 shrink-0 items-end justify-center bg-flame pb-2.5 text-white">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                     <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z" />
                   </svg>
                 </span>
                 <span>
-                  <span className="block font-semibold text-bone">WhatsApp, fastest reply</span>
-                  <span className="block text-sm text-fog">+234 903 281 1254</span>
+                  <span className="block font-semibold text-char">WhatsApp, fastest reply</span>
+                  <span className="block text-sm text-smoke">+234 903 281 1254</span>
                 </span>
               </a>
               <a
                 href="mailto:aimdev.xyz@gmail.com"
-                className="flex items-center gap-4 rounded-3xl border border-line bg-panel/90 p-5 transition hover:border-flame/60"
+                className="flex items-center gap-4 rounded-[24px] border border-line bg-white p-5 shadow-[0_20px_44px_-34px_rgba(28,27,25,0.5)] transition hover:border-flame/60"
               >
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-flame/40 bg-flame/10 text-flame">
+                <span className="arch-sm flex h-14 w-12 shrink-0 items-end justify-center bg-cream pb-2.5 text-flame">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
                     <path d="M4 6h16v12H4zM4 7l8 6 8-6" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </span>
                 <span>
-                  <span className="block font-semibold text-bone">Email</span>
-                  <span className="block text-sm text-fog">aimdev.xyz@gmail.com</span>
+                  <span className="block font-semibold text-char">Email</span>
+                  <span className="block text-sm text-smoke">aimdev.xyz@gmail.com</span>
                 </span>
               </a>
               <div className="flex flex-wrap gap-3 pt-1">
@@ -601,7 +528,7 @@ export function Contact() {
                     href={l.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-full border border-line bg-panel/90 px-4 py-2 text-sm text-bone/85 transition hover:border-flame hover:text-flame"
+                    className="rounded-full border border-line bg-white px-4 py-2 text-sm text-char/80 transition hover:border-flame hover:text-flame"
                   >
                     {l.label}
                   </a>
@@ -613,24 +540,27 @@ export function Contact() {
         <Reveal delay={0.1}>
           <form
             onSubmit={onSubmit}
-            className="rounded-[2rem] border border-line bg-panel/95 p-6 backdrop-blur sm:p-8"
+            className="arch-card border border-line bg-white px-6 pb-8 pt-14 shadow-[0_40px_80px_-48px_rgba(28,27,25,0.55)] sm:px-9"
           >
+            <p className="font-display mb-7 text-center text-2xl uppercase text-char">
+              Start here
+            </p>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-fog">
+                <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-smoke">
                   Your name
                 </span>
                 <input name="name" required placeholder="Jane Smith" className="field" />
               </label>
               <label className="block">
-                <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-fog">
+                <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-smoke">
                   Email
                 </span>
                 <input name="email" type="email" required placeholder="jane@brand.com" className="field" />
               </label>
             </div>
             <label className="mt-4 block">
-              <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-fog">
+              <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-smoke">
                 What do you need?
               </span>
               <select name="service" className="field" defaultValue="Website Development">
@@ -642,21 +572,21 @@ export function Contact() {
               </select>
             </label>
             <label className="mt-4 block">
-              <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-fog">
+              <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-smoke">
                 About the project
               </span>
               <textarea
                 name="message"
                 required
-                rows={5}
-                placeholder="I run a clinic in Houston and need a booking website that turns Instagram views into appointments..."
+                rows={4}
+                placeholder="I run a clinic and need a booking website that turns views into appointments..."
                 className="field resize-none"
               />
             </label>
             <button
               type="submit"
               disabled={state.status === "sending"}
-              className="mt-6 w-full rounded-full bg-flame py-4 font-semibold text-ink transition hover:bg-ember disabled:opacity-60"
+              className="mt-6 w-full rounded-full bg-flame py-4 font-semibold text-white shadow-[0_16px_40px_-12px_rgba(249,115,22,0.8)] transition hover:bg-ember disabled:opacity-60"
             >
               {state.status === "sending" ? "Sending..." : "Send project enquiry"}
             </button>
@@ -666,7 +596,7 @@ export function Contact() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="mt-4 rounded-2xl border border-flame/50 bg-flame/10 px-4 py-3 text-sm text-bone"
+                  className="mt-4 rounded-2xl border border-flame/50 bg-flame/10 px-4 py-3 text-sm text-char"
                   role="status"
                 >
                   {state.message}
@@ -677,7 +607,7 @@ export function Contact() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="mt-4 rounded-2xl border border-flame/50 bg-flame/10 px-4 py-4 text-sm text-bone"
+                  className="mt-4 rounded-2xl border border-flame/50 bg-flame/10 px-4 py-4 text-sm text-char"
                   role="status"
                 >
                   <p>{state.message}</p>
@@ -686,13 +616,13 @@ export function Contact() {
                       href={state.whatsapp}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-full bg-flame px-4 py-2 font-semibold text-ink"
+                      className="rounded-full bg-flame px-4 py-2 font-semibold text-white"
                     >
                       Send on WhatsApp
                     </a>
                     <a
                       href={state.mailto}
-                      className="rounded-full border border-bone/30 px-4 py-2 font-semibold text-bone"
+                      className="rounded-full border border-char/25 px-4 py-2 font-semibold text-char"
                     >
                       Send by email
                     </a>
@@ -704,7 +634,7 @@ export function Contact() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="mt-4 rounded-2xl border border-red-400/50 bg-red-400/10 px-4 py-3 text-sm text-bone"
+                  className="mt-4 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-char"
                   role="alert"
                 >
                   {state.message}

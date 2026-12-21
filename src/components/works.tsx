@@ -46,12 +46,12 @@ function GalleryMedia({ images, alt }: { images: string[]; alt: string }) {
             onClick={() => setIdx(i)}
             aria-label={`Show slide ${i + 1}`}
             className={`h-1.5 rounded-full transition-all duration-300 ${
-              i === idx ? "w-6 bg-flame" : "w-1.5 bg-white/50"
+              i === idx ? "w-6 bg-flame" : "w-1.5 bg-white/60"
             }`}
           />
         ))}
       </div>
-      <span className="absolute right-3 top-3 rounded-full bg-ink/70 px-2.5 py-1 text-[11px] font-medium text-bone backdrop-blur">
+      <span className="absolute right-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-semibold text-char backdrop-blur">
         {idx + 1}/{images.length}
       </span>
     </div>
@@ -104,47 +104,51 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className={`group overflow-hidden rounded-3xl border border-line bg-panel ${
+      className={`group flex flex-col overflow-hidden rounded-[28px] border border-line bg-white shadow-[0_24px_50px_-32px_rgba(28,27,25,0.35)] transition-shadow duration-500 hover:shadow-[0_36px_70px_-36px_rgba(28,27,25,0.45)] ${
         wide ? "md:col-span-2" : ""
       }`}
     >
-      <div className={`relative overflow-hidden ${wide ? "aspect-[16/9]" : "aspect-[4/3]"}`}>
-        {project.media.kind === "image" && (
-          <Image
-            src={project.media.src}
-            alt={project.media.alt}
-            fill
-            sizes="(max-width: 768px) 100vw, 60vw"
-            className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.05]"
-          />
-        )}
-        {project.media.kind === "gallery" && (
-          <GalleryMedia images={project.media.images} alt={project.media.alt} />
-        )}
-        {project.media.kind === "video" && (
-          <VideoMedia src={project.media.src} poster={project.media.poster} alt={project.media.alt} />
-        )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/55 via-transparent to-transparent" />
-        <span className="absolute left-4 top-4 rounded-full bg-flame px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-ink">
-          {project.category}
-        </span>
-        <span className="absolute right-4 top-4 rounded-full bg-ink/60 px-2.5 py-1 text-[11px] text-bone backdrop-blur">
-          {project.year}
-        </span>
+      <div className="p-3 pb-0">
+        <div
+          className={`arch-card relative overflow-hidden bg-cream ${
+            wide ? "aspect-[16/8]" : "aspect-[4/3.4]"
+          }`}
+        >
+          {project.media.kind === "image" && (
+            <Image
+              src={project.media.src}
+              alt={project.media.alt}
+              fill
+              sizes="(max-width: 768px) 100vw, 60vw"
+              className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+            />
+          )}
+          {project.media.kind === "gallery" && (
+            <GalleryMedia images={project.media.images} alt={project.media.alt} />
+          )}
+          {project.media.kind === "video" && (
+            <VideoMedia src={project.media.src} poster={project.media.poster} alt={project.media.alt} />
+          )}
+          <span className="absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap rounded-full bg-flame px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+            {project.category}
+          </span>
+        </div>
       </div>
-      <div className="p-6 sm:p-7">
-        <h3 className="font-display text-2xl uppercase leading-tight text-bone sm:text-3xl">
-          {project.title}
-        </h3>
+      <div className="flex flex-1 flex-col p-6 pt-5 sm:p-7 sm:pt-5">
+        <div className="flex items-start justify-between gap-4">
+          <h3 className="font-display text-2xl uppercase leading-tight text-char sm:text-3xl">
+            {project.title}
+          </h3>
+          <span className="mt-1 shrink-0 rounded-full border border-line px-2.5 py-1 text-[11px] font-medium text-smoke">
+            {project.year}
+          </span>
+        </div>
         <p className="mt-2 font-medium text-flame">{project.result}</p>
-        <p className="mt-3 text-sm leading-relaxed text-fog sm:text-base">
-          {project.description}
-        </p>
-        <div className="mt-5 flex flex-wrap items-center gap-2">
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
           {project.tags.map((t) => (
             <span
               key={t}
-              className="rounded-full border border-line px-3 py-1 text-[11px] uppercase tracking-wider text-fog"
+              className="rounded-full bg-cream px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-char/70"
             >
               {t}
             </span>
@@ -154,7 +158,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               href={project.link}
               target={project.link.startsWith("http") ? "_blank" : undefined}
               rel="noreferrer"
-              className="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-bone transition hover:text-flame"
+              className="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-char transition hover:text-flame"
             >
               {project.linkLabel || "View project"}
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -210,7 +214,7 @@ function HorizontalStrip() {
   }, [reduce]);
 
   return (
-    <div ref={sectionRef} className="relative overflow-hidden bg-ink py-16 lg:py-0">
+    <div ref={sectionRef} className="relative overflow-hidden bg-cream py-16 lg:py-0">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:pt-24">
         <Reveal>
           <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.35em] text-flame">
@@ -219,7 +223,7 @@ function HorizontalStrip() {
           </p>
         </Reveal>
         <Reveal delay={0.08}>
-          <h3 className="font-display mt-4 max-w-3xl text-3xl uppercase leading-tight text-bone sm:text-5xl">
+          <h3 className="font-display mt-4 max-w-3xl text-3xl uppercase leading-tight text-char sm:text-5xl">
             Carousels built to be <span className="text-flame">saved and shared</span>
           </h3>
         </Reveal>
@@ -231,7 +235,7 @@ function HorizontalStrip() {
         {slides.map((s, i) => (
           <figure
             key={s.src}
-            className={`relative w-[240px] shrink-0 overflow-hidden rounded-3xl border border-line sm:w-[300px] ${
+            className={`arch relative w-[240px] shrink-0 overflow-hidden border border-line bg-white shadow-[0_30px_60px_-36px_rgba(28,27,25,0.5)] sm:w-[300px] ${
               i % 2 === 1 ? "lg:translate-y-10" : ""
             }`}
           >
@@ -242,19 +246,19 @@ function HorizontalStrip() {
               height={750}
               className="aspect-[4/5] w-full object-cover"
             />
-            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent p-4 pt-12 text-xs font-medium text-bone">
+            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-char/85 to-transparent p-4 pt-12 text-center text-xs font-medium text-paper">
               {s.label}
             </figcaption>
           </figure>
         ))}
-        <div className="flex w-[240px] shrink-0 items-center justify-center rounded-3xl border border-flame/40 bg-flame/10 p-6 text-center sm:w-[300px]">
+        <div className="arch flex w-[240px] shrink-0 items-center justify-center border border-flame/40 bg-white p-6 text-center sm:w-[300px]">
           <div>
-            <p className="font-display text-2xl uppercase text-bone">
+            <p className="font-display text-2xl uppercase text-char">
               Want carousels like these?
             </p>
             <a
               href="#contact"
-              className="mt-4 inline-block rounded-full bg-flame px-6 py-3 text-sm font-semibold text-ink transition hover:bg-ember"
+              className="mt-4 inline-block rounded-full bg-flame px-6 py-3 text-sm font-semibold text-white transition hover:bg-ember"
             >
               Start a project
             </a>
@@ -293,16 +297,15 @@ export function Works() {
   );
 
   return (
-    <section id="work" className="relative bg-ink">
+    <section id="work" className="relative bg-paper">
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
         <SectionHeading
           eyebrow="Selected Work"
           title={
             <>
-              Work that earns <span className="text-flame">attention</span>
+              Work that wins <span className="text-flame">clients</span>
             </>
           }
-          sub="Real projects, real links. Websites that book clients, carousels that get saved, and videos built to hold the first three seconds and every second after."
         />
         <Reveal>
           <div className="mb-10 flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter projects">
@@ -314,14 +317,14 @@ export function Works() {
                 onClick={() => setFilter(f)}
                 className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${
                   filter === f
-                    ? "bg-flame text-ink"
-                    : "border border-line text-bone/80 hover:border-flame hover:text-flame"
+                    ? "bg-char text-paper"
+                    : "border border-line bg-white text-char/75 hover:border-flame hover:text-flame"
                 }`}
               >
                 {f}
               </button>
             ))}
-            <span className="ml-auto hidden text-xs uppercase tracking-[0.2em] text-fog sm:block">
+            <span className="ml-auto hidden text-xs uppercase tracking-[0.2em] text-smoke sm:block">
               {source === "mongodb" ? "Live from database" : `${visible.length} projects`}
             </span>
           </div>

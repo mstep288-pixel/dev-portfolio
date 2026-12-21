@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0a0a0b;
-  --color-coal: #121214;
-  --color-panel: #17171a;
-  --color-line: rgba(244, 241, 234, 0.1);
-  --color-bone: #f4f1ea;
-  --color-fog: #a7a29a;
-  --color-flame: #ff5c00;
-  --color-ember: #f97316;
+  --color-paper: #faf8f5;
+  --color-cream: #f1ece3;
+  --color-sand: #e9e1d3;
+  --color-char: #1c1b19;
+  --color-char2: #262522;
+  --color-smoke: #6e6a63;
+  --color-line: rgba(28, 27, 25, 0.1);
+  --color-flame: #f97316;
+  --color-ember: #ea580c;
   --font-display: var(--font-anton), sans-serif;
   --font-body: var(--font-montserrat), sans-serif;
 }
 
 html {
-  background: #0a0a0b;
+  background: #faf8f5;
 }
 
 html.lenis,
@@ -27,30 +28,30 @@ html.lenis body {
 }
 
 body {
-  background: #0a0a0b;
-  color: #f4f1ea;
+  background: #faf8f5;
+  color: #1c1b19;
   font-family: var(--font-body);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: #ff5c00;
-  color: #0a0a0b;
+  background: #f97316;
+  color: #ffffff;
 }
 
 ::-webkit-scrollbar {
   width: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0a0b;
+  background: #faf8f5;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a2a2e;
+  background: #d8d0c2;
   border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #ff5c00;
+  background: #f97316;
 }
 
 .font-display {
@@ -58,13 +59,32 @@ body {
   letter-spacing: 0.01em;
 }
 
+/* Signature arch shapes */
+.arch {
+  border-radius: 999px 999px 28px 28px;
+}
+.arch-sm {
+  border-radius: 999px 999px 18px 18px;
+}
+.arch-panel {
+  border-radius: 999px 999px 0 0;
+}
+.arch-card {
+  border-radius: 160px 160px 28px 28px;
+}
+
 .text-outline {
-  -webkit-text-stroke: 1.5px rgba(244, 241, 234, 0.55);
+  -webkit-text-stroke: 1.5px rgba(28, 27, 25, 0.45);
   color: transparent;
 }
 
 .text-outline-flame {
-  -webkit-text-stroke: 1.5px rgba(255, 92, 0, 0.8);
+  -webkit-text-stroke: 1.5px rgba(249, 115, 22, 0.85);
+  color: transparent;
+}
+
+.text-outline-paper {
+  -webkit-text-stroke: 1.5px rgba(250, 248, 245, 0.5);
   color: transparent;
 }
 
@@ -73,7 +93,7 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.07;
+  opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -88,10 +108,6 @@ body {
 
 .animate-marquee {
   animation: marquee-x 28s linear infinite;
-}
-
-.animate-marquee-fast {
-  animation: marquee-x 16s linear infinite;
 }
 
 @keyframes spin-slow {
@@ -110,10 +126,10 @@ body {
 @keyframes pulse-dot {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(255, 92, 0, 0.55);
+    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.5);
   }
   50% {
-    box-shadow: 0 0 0 7px rgba(255, 92, 0, 0);
+    box-shadow: 0 0 0 7px rgba(249, 115, 22, 0);
   }
 }
 
@@ -149,18 +165,19 @@ body {
   z-index: 9999;
   border-radius: 9999px;
   transform: translate(-50%, -50%);
+  mix-blend-mode: multiply;
 }
 
 .cursor-dot {
   width: 6px;
   height: 6px;
-  background: #ff5c00;
+  background: #f97316;
 }
 
 .cursor-ring {
   width: 36px;
   height: 36px;
-  border: 1.5px solid rgba(255, 92, 0, 0.7);
+  border: 1.5px solid rgba(28, 27, 25, 0.45);
   transition: width 0.25s ease, height 0.25s ease, background 0.25s ease,
     border-color 0.25s ease;
 }
@@ -168,8 +185,8 @@ body {
 .cursor-ring.is-active {
   width: 64px;
   height: 64px;
-  background: rgba(255, 92, 0, 0.12);
-  border-color: rgba(255, 92, 0, 0.95);
+  background: rgba(249, 115, 22, 0.1);
+  border-color: rgba(249, 115, 22, 0.9);
 }
 
 @media (hover: none), (pointer: coarse) {
@@ -181,7 +198,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
-  .animate-marquee-fast,
   .animate-spin-slow,
   .animate-scroll-cue,
   .animate-pulse-dot {
@@ -197,19 +213,19 @@ select {
 
 .field {
   width: 100%;
-  background: #121214;
-  border: 1px solid rgba(244, 241, 234, 0.12);
-  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(28, 27, 25, 0.14);
+  border-radius: 16px;
   padding: 0.9rem 1.1rem;
-  color: #f4f1ea;
-  transition: border-color 0.25s ease, background 0.25s ease;
+  color: #1c1b19;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .field::placeholder {
-  color: #6f6a63;
+  color: #a39c90;
 }
 
 .field:focus {
-  border-color: #ff5c00;
-  background: #17171a;
+  border-color: #f97316;
+  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.14);
 }
