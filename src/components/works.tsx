@@ -1,82 +1,198 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { projects as seedProjects, type Project, type ProjectCategory } from "@/data/projects";
-import { SectionHeading, Reveal } from "./chrome";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { SectionHeading, Reveal, ParallaxBg } from "./chrome";
 
-gsap.registerPlugin(ScrollTrigger);
+/* Format-first showcase. Every slide, video, and screenshot shows in full,
+   true aspect ratio, never cropped. Rows scroll left to right. */
 
-const FILTERS: Array<"All" | ProjectCategory> = ["All", "Websites", "Design", "Video"];
+const WA = "https://wa.me/2349032811254";
 
-function GalleryMedia({ images, alt }: { images: string[]; alt: string }) {
-  const [idx, setIdx] = useState(0);
-  const [hover, setHover] = useState(false);
-  const reduce = useReducedMotion();
+function useDragScroll() {
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ down: boolean; startX: number; startScroll: number; moved: boolean }>({
+    down: false,
+    startX: 0,
+    startScroll: 0,
+    moved: false,
+  });
+  const [progress, setProgress] = useState(0);
+
   useEffect(() => {
-    if (!hover || reduce) return;
-    const id = setInterval(() => setIdx((v) => (v + 1) % images.length), 1400);
-    return () => clearInterval(id);
-  }, [hover, images.length, reduce]);
+    const el = ref.current;
+    if (!el) return;
+    const onScroll = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      setProgress(max > 0 ? el.scrollLeft / max : 0);
+    };
+    onScroll();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  const handlers = {
+    onPointerDown: (e: ReactPointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const el = ref.current;
+      if (!el) return;
+      drag.current = { down: true, startX: e.clientX, startScroll: el.scrollLeft, moved: false };
+    },
+    onPointerMove: (e: ReactPointerEvent) => {
+      const el = ref.current;
+      if (!el || !drag.current.down) return;
+      const dx = e.clientX - drag.current.startX;
+      if (Math.abs(dx) > 4) drag.current.moved = true;
+      el.scrollLeft = drag.current.startScroll - dx;
+    },
+    onPointerUp: () => {
+      drag.current.down = false;
+    },
+    onPointerLeave: () => {
+      drag.current.down = false;
+    },
+    onClickCapture: (e: React.MouseEvent) => {
+      if (drag.current.moved) {
+        e.preventDefault();
+        e.stopPropagation();
+        drag.current.moved = false;
+      }
+    },
+  };
+
+  const nudge = (dir: 1 | -1) => {
+    const el = ref.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
+  };
+
+  return { ref, handlers, progress, nudge };
+}
+
+function RowShell({
+  chip,
+  title,
+  line,
+  children,
+}: {
+  chip: string;
+  title: string;
+  line: string;
+  children: ReactNode;
+}) {
+  const { ref, handlers, progress, nudge } = useDragScroll();
   return (
-    <div
-      className="relative h-full w-full"
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-    >
-      {images.map((src, i) => (
-        <Image
-          key={src}
-          src={src}
-          alt={i === 0 ? alt : ""}
-          fill
-          sizes="(max-width: 768px) 100vw, 50vw"
-          className={`object-cover transition-opacity duration-700 ${
-            i === idx ? "opacity-100" : "opacity-0"
-          }`}
-        />
-      ))}
-      <div className="absolute bottom-3 left-3 flex gap-1.5">
-        {images.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setIdx(i)}
-            aria-label={`Show slide ${i + 1}`}
-            className={`h-1.5 rounded-full transition-all duration-300 ${
-              i === idx ? "w-6 bg-flame" : "w-1.5 bg-white/60"
-            }`}
-          />
-        ))}
+    <div className="relative">
+      <Reveal>
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3 px-5 sm:px-8">
+          <div>
+            <span className="glass inline-block rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.24em] text-flame">
+              {chip}
+            </span>
+            <h3 className="font-display mt-3 text-3xl uppercase leading-none text-char sm:text-4xl">
+              {title}
+            </h3>
+            <p className="mt-1.5 text-sm font-medium text-smoke">{line}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="mr-1 hidden text-xs font-semibold uppercase tracking-[0.2em] text-smoke sm:inline">
+              Scroll
+            </span>
+            <button
+              onClick={() => nudge(-1)}
+              aria-label={`Scroll ${title} back`}
+              className="glass flex h-11 w-11 items-center justify-center rounded-full text-char transition hover:text-flame"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path d="M19 12H5m6-6-6 6 6 6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <button
+              onClick={() => nudge(1)}
+              aria-label={`Scroll ${title} forward`}
+              className="glass flex h-11 w-11 items-center justify-center rounded-full text-char transition hover:text-flame"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </Reveal>
+      <div
+        ref={ref}
+        {...handlers}
+        className="snap-row flex cursor-grab gap-4 overflow-x-auto px-5 pb-2 active:cursor-grabbing sm:gap-5 sm:px-8"
+      >
+        {children}
+        <div aria-hidden className="w-1 shrink-0" />
       </div>
-      <span className="absolute right-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-semibold text-char backdrop-blur">
-        {idx + 1}/{images.length}
-      </span>
+      <div className="mx-5 mt-4 h-1 overflow-hidden rounded-full bg-char/10 sm:mx-8" aria-hidden>
+        <div
+          className="h-full rounded-full bg-flame transition-[width] duration-150"
+          style={{ width: `${Math.max(8, progress * 100)}%` }}
+        />
+      </div>
     </div>
   );
 }
 
-function VideoMedia({ src, poster, alt }: { src: string; poster: string; alt: string }) {
+function SlideCard({ src, alt, index, total }: { src: string; alt: string; index: number; total: number }) {
+  return (
+    <figure className="glass-soft w-[72vw] max-w-[340px] shrink-0 rounded-[24px] p-2.5 sm:w-[320px]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        draggable={false}
+        className="block aspect-[4/5] w-full select-none rounded-[16px] object-contain"
+      />
+      <figcaption className="flex items-center justify-between px-2 pb-1 pt-2.5 text-xs font-bold uppercase tracking-[0.2em] text-smoke">
+        <span>
+          Slide {index + 1} / {total}
+        </span>
+        <span className="text-flame">Swipe →</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function AutoVideo({
+  src,
+  poster,
+  label,
+  ratioClass,
+}: {
+  src: string;
+  poster: string;
+  label: string;
+  ratioClass: string;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
   const reduce = useReducedMotion();
   useEffect(() => {
-    const video = ref.current;
-    if (!video || reduce) return;
+    const v = ref.current;
+    if (!v || reduce) return;
     const io = new IntersectionObserver(
-      (entries) => {
+      (entries) =>
         entries.forEach((e) => {
-          if (e.isIntersecting) {
-            video.play().catch(() => undefined);
-          } else {
-            video.pause();
-          }
-        });
-      },
+          if (e.isIntersecting) v.play().catch(() => {});
+          else v.pause();
+        }),
       { threshold: 0.35 },
     );
-    io.observe(video);
+    io.observe(v);
     return () => io.disconnect();
   }, [reduce]);
   return (
@@ -84,260 +200,333 @@ function VideoMedia({ src, poster, alt }: { src: string; poster: string; alt: st
       ref={ref}
       src={src}
       poster={poster}
+      aria-label={label}
       muted
       loop
       playsInline
       preload="metadata"
-      controls={Boolean(reduce)}
-      aria-label={alt}
-      className="h-full w-full object-cover"
+      controls={reduce ?? false}
+      className={`block w-full select-none rounded-[16px] bg-char object-contain ${ratioClass}`}
     />
   );
 }
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const wide = index % 3 === 0;
+function ReelCard({
+  src,
+  poster,
+  title,
+  line,
+  href,
+  square = false,
+}: {
+  src: string;
+  poster: string;
+  title: string;
+  line: string;
+  href?: string;
+  square?: boolean;
+}) {
+  const inner = (
+    <>
+      <AutoVideo src={src} poster={poster} label={title} ratioClass={square ? "aspect-square" : "aspect-[9/16]"} />
+      <div className="px-2 pb-1 pt-3">
+        <h4 className="font-display text-lg uppercase leading-tight text-char">{title}</h4>
+        <p className="mt-1 text-sm leading-snug text-smoke">{line}</p>
+      </div>
+    </>
+  );
+  const cls = `glass-soft block shrink-0 rounded-[24px] p-2.5 ${square ? "w-[78vw] max-w-[360px] sm:w-[340px]" : "w-[62vw] max-w-[280px] sm:w-[260px]"}`;
+  return href ? (
+    <a href={href} target="_blank" rel="noreferrer" className={cls} draggable={false}>
+      {inner}
+    </a>
+  ) : (
+    <div className={cls}>{inner}</div>
+  );
+}
+
+function BrowserCard({
+  src,
+  alt,
+  title,
+  line,
+  href,
+  domain,
+}: {
+  src: string;
+  alt: string;
+  title: string;
+  line: string;
+  href: string;
+  domain: string;
+}) {
+  const external = href.startsWith("http");
   return (
-    <motion.article
-      layout
-      initial={{ opacity: 0, y: 40 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.97 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className={`group flex flex-col overflow-hidden rounded-[28px] border border-line bg-white shadow-[0_24px_50px_-32px_rgba(28,27,25,0.35)] transition-shadow duration-500 hover:shadow-[0_36px_70px_-36px_rgba(28,27,25,0.45)] ${
-        wide ? "md:col-span-2" : ""
-      }`}
+    <a
+      href={href}
+      {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+      draggable={false}
+      className="glass-soft block w-[86vw] max-w-[560px] shrink-0 rounded-[24px] p-2.5 sm:w-[540px]"
     >
-      <div className="p-3 pb-0">
-        <div
-          className={`arch-card relative overflow-hidden bg-cream ${
-            wide ? "aspect-[16/8]" : "aspect-[4/3.4]"
-          }`}
-        >
-          {project.media.kind === "image" && (
-            <Image
-              src={project.media.src}
-              alt={project.media.alt}
-              fill
-              sizes="(max-width: 768px) 100vw, 60vw"
-              className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.05]"
-            />
-          )}
-          {project.media.kind === "gallery" && (
-            <GalleryMedia images={project.media.images} alt={project.media.alt} />
-          )}
-          {project.media.kind === "video" && (
-            <VideoMedia src={project.media.src} poster={project.media.poster} alt={project.media.alt} />
-          )}
-          <span className="absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap rounded-full bg-flame px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
-            {project.category}
-          </span>
-        </div>
-      </div>
-      <div className="flex flex-1 flex-col p-6 pt-5 sm:p-7 sm:pt-5">
-        <div className="flex items-start justify-between gap-4">
-          <h3 className="font-display text-2xl uppercase leading-tight text-char sm:text-3xl">
-            {project.title}
-          </h3>
-          <span className="mt-1 shrink-0 rounded-full border border-line px-2.5 py-1 text-[11px] font-medium text-smoke">
-            {project.year}
-          </span>
-        </div>
-        <p className="mt-2 font-medium text-flame">{project.result}</p>
-        <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
-          {project.tags.map((t) => (
-            <span
-              key={t}
-              className="rounded-full bg-cream px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-char/70"
-            >
-              {t}
-            </span>
-          ))}
-          {project.link && (
-            <a
-              href={project.link}
-              target={project.link.startsWith("http") ? "_blank" : undefined}
-              rel="noreferrer"
-              className="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-char transition hover:text-flame"
-            >
-              {project.linkLabel || "View project"}
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
-                <path d="M7 17L17 7M9 7h8v8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </a>
-          )}
-        </div>
-      </div>
-    </motion.article>
+      <span className="flex items-center gap-2 px-2 pb-2.5 pt-1.5">
+        <span className="flex gap-1.5" aria-hidden>
+          <span className="h-2.5 w-2.5 rounded-full bg-flame/80" />
+          <span className="h-2.5 w-2.5 rounded-full bg-char/25" />
+          <span className="h-2.5 w-2.5 rounded-full bg-char/25" />
+        </span>
+        <span className="truncate rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-smoke">
+          {domain}
+        </span>
+      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        draggable={false}
+        className="block aspect-[16/10] w-full select-none rounded-[16px] object-contain"
+      />
+      <span className="block px-2 pb-1 pt-3">
+        <span className="font-display block text-lg uppercase leading-tight text-char">{title}</span>
+        <span className="mt-1 block text-sm leading-snug text-smoke">{line}</span>
+      </span>
+    </a>
   );
 }
 
-function HorizontalStrip() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const slides = useMemo(
-    () => [
-      { src: "/works/faith-forex-1.jpg", label: "Faith Forex, Joseph the Risk Manager" },
-      { src: "/works/joseph-1.jpg", label: "Build Kingdom Millions, Joseph Carousel" },
-      { src: "/works/faith-forex-3.jpg", label: "Faith Forex, Five Checks Before Gold" },
-      { src: "/works/joseph-4.jpg", label: "Build Kingdom Millions, slide four" },
-      { src: "/works/faith-forex-5.jpg", label: "Faith Forex, Risk First" },
-      { src: "/works/joseph-6.jpg", label: "Build Kingdom Millions, slide six" },
-    ],
-    [],
-  );
-  useEffect(() => {
-    if (reduce || !sectionRef.current || !trackRef.current) return;
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 1024px)", () => {
-      const track = trackRef.current as HTMLDivElement;
-      const getScroll = () => track.scrollWidth - window.innerWidth + 80;
-      const tween = gsap.to(track, {
-        x: () => -getScroll(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: () => `+=${getScroll()}`,
-          scrub: 1,
-          pin: true,
-          invalidateOnRefresh: true,
-        },
-      });
-      return () => {
-        tween.scrollTrigger?.kill();
-        tween.kill();
-      };
-    });
-    return () => mm.revert();
-  }, [reduce]);
-
-  return (
-    <div ref={sectionRef} className="relative overflow-hidden bg-cream py-16 lg:py-0">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:pt-24">
-        <Reveal>
-          <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.35em] text-flame">
-            <span className="h-[2px] w-10 bg-flame" />
-            Carousel Gallery
-          </p>
-        </Reveal>
-        <Reveal delay={0.08}>
-          <h3 className="font-display mt-4 max-w-3xl text-3xl uppercase leading-tight text-char sm:text-5xl">
-            Carousels built to be <span className="text-flame">saved and shared</span>
-          </h3>
-        </Reveal>
-      </div>
-      <div
-        ref={trackRef}
-        className="mt-10 flex gap-5 overflow-x-auto px-5 pb-6 sm:px-8 lg:overflow-visible lg:pb-24 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]"
-      >
-        {slides.map((s, i) => (
-          <figure
-            key={s.src}
-            className={`arch relative w-[240px] shrink-0 overflow-hidden border border-line bg-white shadow-[0_30px_60px_-36px_rgba(28,27,25,0.5)] sm:w-[300px] ${
-              i % 2 === 1 ? "lg:translate-y-10" : ""
-            }`}
-          >
-            <Image
-              src={s.src}
-              alt={s.label}
-              width={600}
-              height={750}
-              className="aspect-[4/5] w-full object-cover"
-            />
-            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-char/85 to-transparent p-4 pt-12 text-center text-xs font-medium text-paper">
-              {s.label}
-            </figcaption>
-          </figure>
-        ))}
-        <div className="arch flex w-[240px] shrink-0 items-center justify-center border border-flame/40 bg-white p-6 text-center sm:w-[300px]">
-          <div>
-            <p className="font-display text-2xl uppercase text-char">
-              Want carousels like these?
-            </p>
-            <a
-              href="#contact"
-              className="mt-4 inline-block rounded-full bg-flame px-6 py-3 text-sm font-semibold text-white transition hover:bg-ember"
-            >
-              Start a project
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+const FAITH_SLIDES = [1, 2, 3, 4, 5, 6].map((n) => `/works/faith-forex-${n}.jpg`);
+const JOSEPH_SLIDES = [1, 2, 3, 4, 5, 6].map((n) => `/works/joseph-${n}.jpg`);
 
 export function Works() {
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
-  const [items, setItems] = useState<Project[]>(seedProjects);
-  const [source, setSource] = useState<string>("seed");
-
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/projects")
-      .then((r) => r.json())
-      .then((data: { source?: string; projects?: Project[] }) => {
-        if (!alive) return;
-        if (Array.isArray(data.projects) && data.projects.length > 0) {
-          setItems(data.projects);
-          setSource(data.source || "seed");
-        }
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const visible = useMemo(
-    () => (filter === "All" ? items : items.filter((p) => p.category === filter)),
-    [filter, items],
-  );
-
   return (
-    <section id="work" className="relative bg-paper">
-      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
-        <SectionHeading
-          eyebrow="Selected Work"
-          title={
-            <>
-              Work that wins <span className="text-flame">clients</span>
-            </>
-          }
-        />
-        <Reveal>
-          <div className="mb-10 flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter projects">
-            {FILTERS.map((f) => (
-              <button
-                key={f}
-                role="tab"
-                aria-selected={filter === f}
-                onClick={() => setFilter(f)}
-                className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${
-                  filter === f
-                    ? "bg-char text-paper"
-                    : "border border-line bg-white text-char/75 hover:border-flame hover:text-flame"
-                }`}
-              >
-                {f}
-              </button>
+    <section id="work" className="relative overflow-hidden">
+      <ParallaxBg
+        src="/images/hero-illustration.jpg"
+        overlay="bg-gradient-to-b from-paper/92 via-paper/82 to-paper/94"
+      />
+      <div className="relative mx-auto max-w-7xl py-20 sm:py-28">
+        <div className="px-5 sm:px-8">
+          <SectionHeading
+            eyebrow="Selected Work"
+            title={
+              <>
+                Work that <span className="text-flame">wins clients</span>
+              </>
+            }
+            sub="Full frames, nothing cropped. Swipe each row."
+          />
+        </div>
+
+        <div className="space-y-16 sm:space-y-20">
+          <RowShell
+            chip="Carousels"
+            title="Faith Forex"
+            line="Daily trading lessons on X. Built to be saved."
+          >
+            {FAITH_SLIDES.map((src, i) => (
+              <SlideCard key={src} src={src} alt={`Faith Forex carousel slide ${i + 1}`} index={i} total={6} />
             ))}
-            <span className="ml-auto hidden text-xs uppercase tracking-[0.2em] text-smoke sm:block">
-              {source === "mongodb" ? "Live from database" : `${visible.length} projects`}
-            </span>
-          </div>
-        </Reveal>
-        <motion.div layout className="grid gap-6 md:grid-cols-2">
-          <AnimatePresence mode="popLayout">
-            {visible.map((p, i) => (
-              <ProjectCard key={p.id} project={p} index={i} />
+            <a
+              href="https://x.com/Faithfundedx/status/2135112993059078387"
+              target="_blank"
+              rel="noreferrer"
+              draggable={false}
+              className="glass flex w-[62vw] max-w-[280px] shrink-0 flex-col items-start justify-end rounded-[24px] p-6 sm:w-[260px]"
+            >
+              <span className="font-display text-3xl uppercase leading-tight text-char">
+                See it live on X
+              </span>
+              <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-char px-5 py-2.5 text-sm font-bold text-paper">
+                Open post →
+              </span>
+            </a>
+          </RowShell>
+
+          <RowShell
+            chip="Carousels"
+            title="Build Kingdom Millions"
+            line="The Joseph launch carousel. One idea per slide."
+          >
+            {JOSEPH_SLIDES.map((src, i) => (
+              <SlideCard key={src} src={src} alt={`Build Kingdom Millions Joseph carousel slide ${i + 1}`} index={i} total={6} />
             ))}
-          </AnimatePresence>
-        </motion.div>
+            <a
+              href="https://www.instagram.com/p/DhNS8y6gPxe/"
+              target="_blank"
+              rel="noreferrer"
+              draggable={false}
+              className="glass flex w-[62vw] max-w-[280px] shrink-0 flex-col items-start justify-end rounded-[24px] p-6 sm:w-[260px]"
+            >
+              <span className="font-display text-3xl uppercase leading-tight text-char">
+                See it on Instagram
+              </span>
+              <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-char px-5 py-2.5 text-sm font-bold text-paper">
+                Open post →
+              </span>
+            </a>
+          </RowShell>
+
+          <RowShell chip="Designs" title="Graphic Design" line="Flyers and visuals designed to be saved.">
+            <figure className="glass-soft w-[72vw] max-w-[340px] shrink-0 rounded-[24px] p-2.5 sm:w-[320px]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/works/workflow-2027.jpg"
+                alt="The 2027 Workflow LinkedIn flyer, full frame"
+                loading="lazy"
+                draggable={false}
+                className="block aspect-[4/5] w-full select-none rounded-[16px] object-contain"
+              />
+              <figcaption className="px-2 pb-1 pt-3">
+                <span className="font-display block text-lg uppercase leading-tight text-char">
+                  The 2027 Workflow Flyer
+                </span>
+                <span className="mt-1 block text-sm leading-snug text-smoke">
+                  A LinkedIn flyer built for saves and shares.
+                </span>
+              </figcaption>
+            </figure>
+            <a
+              href={`${WA}/2349032811254?text=${encodeURIComponent("Hi Dev, I need graphic or carousel design for my brand.")}`}
+              target="_blank"
+              rel="noreferrer"
+              draggable={false}
+              className="glass flex w-[72vw] max-w-[340px] shrink-0 flex-col items-start justify-end rounded-[24px] p-6 sm:w-[320px]"
+            >
+              <span className="font-display text-3xl uppercase leading-tight text-char">
+                Your brand here next
+              </span>
+              <span className="mt-2 text-sm font-medium text-smoke">
+                Carousels, flyers, covers. Premium or nothing.
+              </span>
+              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-flame px-5 py-2.5 text-sm font-bold text-white">
+                Start design →
+              </span>
+            </a>
+          </RowShell>
+
+          <RowShell chip="Reels" title="Reels and Short-Form" line="Hooks in 3 seconds. Retention to the last frame.">
+            <ReelCard
+              src="/works/gods-generals.mp4"
+              poster="/works/gods-generals-poster.jpg"
+              title="God's Generals"
+              line="Documentary countdowns that stop the scroll."
+              href="https://www.instagram.com/michaelgrowx/"
+            />
+            <ReelCard
+              src="/works/aimcrea8-ident.mp4"
+              poster="/works/aimcrea8-ident-poster.jpg"
+              title="AIMCREA8 Ident"
+              line="A looping ident that makes the studio recognisable."
+              href="https://www.instagram.com/aimcrea8/"
+            />
+            <ReelCard
+              src="/works/kinetic-cutout.mp4"
+              poster="/works/kinetic-cutout-poster.jpg"
+              title="Kinetic Cutout Edit"
+              line="Fast cutouts. Eyes locked to the end."
+            />
+            <ReelCard
+              src="/works/red-edit.mp4"
+              poster="/works/red-edit-poster.jpg"
+              title="Red Kinetic Edit"
+              line="Red on black type that demands the next second."
+              square
+            />
+          </RowShell>
+
+          <RowShell chip="Widescreen Video" title="16:9 Motion" line="Wide-format idents and motion for screens.">
+            <div className="glass-soft w-[92vw] max-w-[760px] shrink-0 rounded-[24px] p-2.5 sm:w-[720px]">
+              <AutoVideo
+                src="/works/aimcrea8-ident-16x9.mp4"
+                poster="/works/aimcrea8-ident-16x9-poster.jpg"
+                label="AIMCREA8 widescreen motion ident"
+                ratioClass="aspect-video"
+              />
+              <div className="px-2 pb-1 pt-3">
+                <h4 className="font-display text-lg uppercase leading-tight text-char">
+                  AIMCREA8 Widescreen Ident
+                </h4>
+                <p className="mt-1 text-sm leading-snug text-smoke">
+                  The studio ident in full 16:9. Designed entrances, seamless loop.
+                </p>
+              </div>
+            </div>
+            <a
+              href={`${WA}/2349032811254?text=${encodeURIComponent("Hi Dev, I need video editing or motion design.")}`}
+              target="_blank"
+              rel="noreferrer"
+              draggable={false}
+              className="glass flex w-[72vw] max-w-[340px] shrink-0 flex-col items-start justify-end rounded-[24px] p-6 sm:w-[320px]"
+            >
+              <span className="font-display text-3xl uppercase leading-tight text-char">
+                Need motion like this?
+              </span>
+              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-flame px-5 py-2.5 text-sm font-bold text-white">
+                Start video →
+              </span>
+            </a>
+          </RowShell>
+
+          <RowShell chip="Websites" title="Websites That Book" line="Live sites. Tap any card to visit.">
+            <BrowserCard
+              src="/works/site-christone.jpg"
+              alt="Christone website homepage"
+              title="Christone"
+              line="AI JAMB prep that turns visits into signups."
+              href="https://christone.xyz"
+              domain="christone.xyz"
+            />
+            <BrowserCard
+              src="/works/site-exambra.jpg"
+              alt="Exambra website homepage"
+              title="Exambra"
+              line="Pass JAMB with an AI that understands you."
+              href="https://exambra.xyz"
+              domain="exambra.xyz"
+            />
+            <BrowserCard
+              src="/works/site-wecarercdhub.jpg"
+              alt="We Care RCD Hub website homepage"
+              title="We Care RCD Hub"
+              line="Expert support. Stronger applications."
+              href="https://wecarercdhub.com"
+              domain="wecarercdhub.com"
+            />
+            <BrowserCard
+              src="/works/site-sirtimosamedia.jpg"
+              alt="Sir Timo's A Media website homepage"
+              title="Sir Timo's A Media"
+              line="A live news media home, built for readers."
+              href="https://sirtimosamedia.com"
+              domain="sirtimosamedia.com"
+            />
+            <BrowserCard
+              src="/works/site-sirtimsfoundation.jpg"
+              alt="Sir Tim's Foundation website homepage"
+              title="Sir Tim's Foundation"
+              line="Empowering lives, inspiring hope."
+              href="https://sirtimsfoundation.com"
+              domain="sirtimsfoundation.com"
+            />
+            <BrowserCard
+              src="/works/austin-fust.jpg"
+              alt="Austin Fust booking website homepage"
+              title="Austin Fust Booking Website"
+              line="Profile views in. Booked showings out."
+              href="https://austin-fust.vercel.app/"
+              domain="austin-fust.vercel.app"
+            />
+            <BrowserCard
+              src="/images/bg-hero.jpg"
+              alt="This portfolio, illustrated hero artwork"
+              title="This Portfolio"
+              line="Animated, fast, and built to convert. You are here."
+              href="#top"
+              domain="dev-portfolio"
+            />
+          </RowShell>
+        </div>
       </div>
-      <HorizontalStrip />
     </section>
   );
 }

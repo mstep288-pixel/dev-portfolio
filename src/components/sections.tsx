@@ -1,56 +1,55 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { SectionHeading, Reveal, Magnetic, ArchReveal } from "./chrome";
+import { SectionHeading, Reveal, Magnetic, ParallaxBg } from "./chrome";
+
+const wa = (text: string) =>
+  `https://wa.me/2349032811254?text=${encodeURIComponent(text)}`;
 
 const SERVICES = [
   {
     n: "01",
-    title: "Website Development",
-    result: "More bookings. More showings.",
-    deliverables: ["Booking pages", "WhatsApp flow", "Fast mobile build", "Copy that sells"],
-    icon: (
-      <path d="M4 5h16v11H4zM4 9h16M8 20h8M12 16v4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    ),
+    name: "Website Development",
+    line: "More bookings. More showings.",
+    chips: ["Booking pages", "WhatsApp flow", "Fast mobile build", "Copy that sells"],
+    img: "/images/svc-web.jpg",
+    alt: "Illustrated booking website inside an arch",
+    msg: "Hi Dev, I need a website that brings bookings.",
   },
   {
     n: "02",
-    title: "Graphic and Carousel Design",
-    result: "Content people save and share.",
-    deliverables: ["Carousel series", "Flyers", "Brand templates", "Launch visuals"],
-    icon: (
-      <path d="M5 4h11v16H5zM16 8h3v12h-3M8 9h5M8 13h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    ),
+    name: "Graphic and Carousel Design",
+    line: "Content people save and share.",
+    chips: ["Carousel series", "Flyers", "Brand templates", "Launch visuals"],
+    img: "/images/svc-design.jpg",
+    alt: "Illustrated carousel cards inside an arch",
+    msg: "Hi Dev, I need graphic or carousel design.",
   },
   {
     n: "03",
-    title: "Illustration and Book Design",
-    result: "A face people remember.",
-    deliverables: ["Book covers", "Interior layout", "Illustrated series", "Characters and scenes"],
-    icon: (
-      <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8l2 2-2 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    ),
+    name: "Illustration and Book Design",
+    line: "A face people remember.",
+    chips: ["Book covers", "Interior layout", "Illustrated series", "Characters and scenes"],
+    img: "/images/svc-illustration.jpg",
+    alt: "Illustrated open book inside an arch",
+    msg: "Hi Dev, I need illustration or book design.",
   },
   {
     n: "04",
-    title: "Social Media and Video Editing",
-    result: "Video that holds attention.",
-    deliverables: ["Short-form editing", "Motion design", "Content system", "Hooks and captions"],
-    icon: (
-      <path d="M4 6h16v12H4zM4 6l4 4M9 6l4 4M14 6l4 4M10 14.5l5-2.5-5-2.5z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    ),
+    name: "Social Media and Video Editing",
+    line: "Video that holds attention.",
+    chips: ["Short-form editing", "Motion design", "Content system", "Hooks and captions"],
+    img: "/images/svc-video.jpg",
+    alt: "Illustrated vertical video phone inside an arch",
+    msg: "Hi Dev, I need social media and video editing.",
   },
 ];
 
 export function Services() {
   return (
-    <section id="services" className="grain relative overflow-hidden bg-cream">
-      <div
-        aria-hidden
-        className="arch-panel pointer-events-none absolute -top-40 right-[3%] h-[480px] w-[300px] bg-paper/70"
-      />
+    <section id="services" className="relative overflow-hidden">
+      <ParallaxBg src="/images/bg-services.jpg" />
       <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
         <SectionHeading
           eyebrow="Services"
@@ -60,185 +59,164 @@ export function Services() {
             </>
           }
         />
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
           {SERVICES.map((s, i) => (
-            <Reveal key={s.n} delay={i * 0.08} className="h-full">
-              <article className="group flex h-full flex-col items-center rounded-[28px] border border-line bg-white px-6 pb-8 pt-10 text-center shadow-[0_24px_50px_-36px_rgba(28,27,25,0.45)] transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_40px_70px_-40px_rgba(28,27,25,0.5)]">
-                <span className="arch-sm flex h-20 w-16 items-end justify-center bg-cream pb-3 text-flame transition-colors duration-500 group-hover:bg-flame group-hover:text-white">
-                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden>
-                    {s.icon}
-                  </svg>
-                </span>
-                <span className="mt-5 text-[11px] font-bold uppercase tracking-[0.3em] text-smoke">
+            <Reveal key={s.n} delay={(i % 2) * 0.08}>
+              <article className="group relative flex min-h-[460px] flex-col justify-end overflow-hidden rounded-[28px] shadow-[0_36px_70px_-44px_rgba(28,27,25,0.6)] sm:min-h-[520px]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={s.img}
+                  alt={s.alt}
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-paper/95 via-paper/25 to-transparent" aria-hidden />
+                <span className="font-display absolute left-5 top-5 rounded-full bg-char/85 px-3.5 py-1.5 text-sm text-paper backdrop-blur">
                   {s.n}
                 </span>
-                <h3 className="font-display mt-2 text-2xl uppercase leading-tight text-char">
-                  {s.title}
-                </h3>
-                <p className="mt-2 font-semibold text-flame">{s.result}</p>
-                <div className="mt-5 flex flex-wrap justify-center gap-2">
-                  {s.deliverables.map((d) => (
-                    <span
-                      key={d}
-                      className="rounded-full bg-cream px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider text-char/75"
-                    >
-                      {d}
-                    </span>
-                  ))}
+                <div className="glass relative m-3 rounded-[22px] p-5 sm:m-4 sm:p-6">
+                  <h3 className="font-display text-2xl uppercase leading-tight text-char sm:text-3xl">
+                    {s.name}
+                  </h3>
+                  <p className="mt-1.5 font-semibold text-flame">{s.line}</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {s.chips.map((c) => (
+                      <span
+                        key={c}
+                        className="rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold text-char/80"
+                      >
+                        {c}
+                      </span>
+                    ))}
+                  </div>
+                  <a
+                    href={wa(s.msg)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-char px-5 py-2.5 text-sm font-bold text-paper transition hover:bg-flame"
+                  >
+                    Start with this →
+                  </a>
                 </div>
-                <a
-                  href="#contact"
-                  className="mt-auto inline-flex items-center gap-2 pt-7 text-sm font-semibold text-char transition hover:text-flame"
-                >
-                  Start with this
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
-                    <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </a>
               </article>
             </Reveal>
           ))}
         </div>
-        <Reveal delay={0.15}>
-          <div className="arch relative mx-auto mt-14 max-w-3xl overflow-hidden border border-line shadow-[0_40px_80px_-48px_rgba(28,27,25,0.55)]">
-            <Image
-              src="/images/services-illustration.jpg"
-              alt="Illustration of the four creative services orbiting one studio"
-              width={1200}
-              height={700}
-              className="aspect-[16/8] w-full object-cover"
-            />
-          </div>
-        </Reveal>
       </div>
     </section>
   );
 }
 
-const PROCESS = [
-  { n: "01", title: "Tell me the goal", body: "One WhatsApp message. Reply within a day." },
-  { n: "02", title: "See the direction", body: "Mockup, style, or sample first. You approve." },
-  { n: "03", title: "Build and refine", body: "Premium build, visible progress, your feedback in." },
-  { n: "04", title: "Launch and grow", body: "Go live. Measure bookings. Double down." },
+const STEPS = [
+  { n: "01", title: "Tell me the goal", line: "One WhatsApp message. Reply within a day." },
+  { n: "02", title: "See the direction", line: "Mockup, style, or sample first. You approve." },
+  { n: "03", title: "Build and refine", line: "Premium build, visible progress, your feedback in." },
+  { n: "04", title: "Launch and grow", line: "Go live. Measure bookings. Double down." },
 ];
 
 export function Process() {
   return (
-    <section id="process" className="bg-paper px-3 pt-4 sm:px-5">
-      <div className="arch-panel relative overflow-hidden bg-char">
-        <div className="mx-auto max-w-7xl px-5 pb-20 pt-24 sm:px-8 sm:pb-24 sm:pt-32">
-          <SectionHeading
-            dark
-            eyebrow="Process"
-            title={
-              <>
-                Simple. Fast. <span className="text-flame">Premium.</span>
-              </>
-            }
-          />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {PROCESS.map((p, i) => (
-              <Reveal key={p.n} delay={i * 0.1} className="h-full">
-                <article className="group h-full rounded-[28px] border border-paper/10 bg-char2 p-7 text-center transition-colors duration-500 hover:border-flame/60">
-                  <span className="arch-sm mx-auto flex h-20 w-16 items-end justify-center bg-paper/[0.06] pb-3">
-                    <span className="font-display text-outline-paper text-3xl leading-none transition-all duration-500 group-hover:text-flame group-hover:[-webkit-text-stroke:0px]">
-                      {p.n}
-                    </span>
-                  </span>
-                  <h3 className="font-display mt-6 text-2xl uppercase text-paper">{p.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-paper/65">{p.body}</p>
-                </article>
-              </Reveal>
-            ))}
-          </div>
+    <section id="process" className="relative overflow-hidden">
+      <ParallaxBg src="/images/bg-process.jpg" />
+      <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
+        <SectionHeading
+          eyebrow="Process"
+          title={
+            <>
+              Simple. Fast. <span className="text-flame">Premium.</span>
+            </>
+          }
+        />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((s, i) => (
+            <Reveal key={s.n} delay={i * 0.08}>
+              <div className="glass h-full rounded-[26px] p-6 transition-transform duration-300 hover:-translate-y-1.5">
+                <span className="font-display text-5xl text-flame">{s.n}</span>
+                <h3 className="font-display mt-4 text-xl uppercase text-char">{s.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-smoke">{s.line}</p>
+              </div>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
+const FACTS = ["4 brands daily", "100+ pieces shipped", "Reply within a day", "Lagos based, worldwide"];
+
+const COLLAGE = [
+  { src: "/works/faith-forex-1.jpg", alt: "Faith Forex carousel cover, full frame" },
+  { src: "/works/joseph-1.jpg", alt: "Build Kingdom Millions carousel cover, full frame" },
+  { src: "/works/workflow-2027.jpg", alt: "The 2027 Workflow flyer, full frame" },
+  { src: "/works/austin-fust.jpg", alt: "Austin Fust booking website, full frame" },
+];
+
 export function About() {
   return (
-    <section id="about" className="grain relative overflow-hidden bg-paper">
-      <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-2 lg:gap-20">
-        <div className="relative mx-auto w-full max-w-[520px]">
-          <div className="flex items-end justify-center gap-5">
-            <ArchReveal className="w-[58%] shrink-0">
-              <div className="arch relative overflow-hidden border border-line shadow-[0_40px_80px_-44px_rgba(28,27,25,0.55)]">
-                <Image
-                  src="/images/dev-portrait.jpg"
-                  alt="Portrait of Michael Akinbodewa"
-                  width={700}
-                  height={933}
-                  className="aspect-[3/4] w-full object-cover object-top"
-                />
+    <section id="about" className="relative overflow-hidden">
+      <ParallaxBg src="/images/bg-about.jpg" />
+      <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
+        <SectionHeading
+          eyebrow="About Dev"
+          title={
+            <>
+              Engineer. Creator. <span className="text-flame">Builder.</span>
+            </>
+          }
+        />
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <Reveal className="min-w-0">
+            <div className="glass rounded-[28px] p-6 sm:p-9">
+              <p className="text-lg font-semibold leading-relaxed text-char sm:text-xl">
+                I build brands in public and run four of them daily.
+              </p>
+              <p className="mt-4 leading-relaxed text-smoke">
+                Everything I sell, I use first. If it does not earn attention for
+                my brands, it never reaches a client.
+              </p>
+              <p className="font-display mt-6 text-2xl uppercase text-char">
+                Premium or nothing. <span className="text-flame">More bookings. More sales.</span>
+              </p>
+              <div className="mt-7 flex flex-wrap gap-2">
+                {FACTS.map((f) => (
+                  <span
+                    key={f}
+                    className="rounded-full bg-char px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-paper"
+                  >
+                    {f}
+                  </span>
+                ))}
               </div>
-            </ArchReveal>
-            <ArchReveal delay={0.15} className="hidden w-[42%] shrink-0 min-[480px]:block">
-              <div className="arch relative overflow-hidden border border-line shadow-[0_30px_60px_-36px_rgba(28,27,25,0.5)]">
-                <Image
-                  src="/images/about-illustration.jpg"
-                  alt="Illustration of Lagos at dusk"
-                  width={560}
-                  height={840}
-                  className="aspect-[2/3] w-full object-cover"
-                />
-              </div>
-            </ArchReveal>
-          </div>
-          <Reveal delay={0.2}>
-            <div className="mx-auto mt-8 flex w-fit flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-full border border-line bg-white px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-char shadow-sm">
-              <span>FUTA 2026</span>
-              <span className="text-flame">4.31/5.00</span>
-              <span>Lagos</span>
-              <span className="text-flame">4 brands daily</span>
-            </div>
-          </Reveal>
-        </div>
-        <div>
-          <SectionHeading
-            eyebrow="About Dev"
-            title={
-              <>
-                Engineer. Creator. <span className="text-flame">Builder.</span>
-              </>
-            }
-          />
-          <Reveal>
-            <div className="-mt-6 space-y-4 text-lg leading-relaxed text-smoke">
-              <p>
-                Software Engineering graduate, FUTA 2026. I build brands in
-                public and run four of them daily.
-              </p>
-              <p>
-                Everything I sell, I use first. If it does not earn attention
-                for my brands, it never reaches a client.
-              </p>
-              <p className="font-semibold text-char">
-                Premium or nothing. More bookings. More sales.
-              </p>
-            </div>
-          </Reveal>
-          <Reveal delay={0.15}>
-            <div className="mt-9 flex flex-wrap gap-4">
-              <Magnetic>
+              <Magnetic className="mt-8">
                 <a
-                  href="#contact"
-                  className="inline-flex rounded-full bg-flame px-7 py-3.5 font-semibold text-white shadow-[0_16px_40px_-12px_rgba(249,115,22,0.8)] transition hover:bg-ember"
-                >
-                  Work with me
-                </a>
-              </Magnetic>
-              <Magnetic>
-                <a
-                  href="https://www.linkedin.com/in/michael-akinbodewa-8a3908457/"
+                  href={wa("Hi Dev, I want to start a project.")}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex rounded-full border border-char/20 bg-white px-7 py-3.5 font-semibold text-char transition hover:border-flame hover:text-flame"
+                  className="inline-flex items-center gap-2 rounded-full bg-flame px-6 py-3 font-bold text-white shadow-[0_16px_40px_-12px_rgba(249,115,22,0.8)] transition hover:bg-ember"
                 >
-                  LinkedIn
+                  Work with me →
                 </a>
               </Magnetic>
+            </div>
+          </Reveal>
+          <Reveal delay={0.1} className="min-w-0">
+            <div className="snap-row flex gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-2 lg:overflow-visible">
+              {COLLAGE.map((c) => (
+                <figure
+                  key={c.src}
+                  className="glass-soft w-[68vw] max-w-[300px] shrink-0 rounded-[24px] p-2.5 lg:w-auto lg:max-w-none"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={c.src}
+                    alt={c.alt}
+                    loading="lazy"
+                    draggable={false}
+                    className="block aspect-[4/5] w-full select-none rounded-[16px] object-contain"
+                  />
+                </figure>
+              ))}
             </div>
           </Reveal>
         </div>
@@ -248,36 +226,20 @@ export function About() {
 }
 
 const BRANDS = [
-  {
-    handle: "@aimcrea8",
-    name: "AIMCREA8",
-    what: "Booking websites for clinics and realtors.",
-    href: "https://www.instagram.com/aimcrea8/",
-  },
-  {
-    handle: "@michaelgrowx",
-    name: "God's Generals",
-    what: "Short documentary series, built for retention.",
-    href: "https://www.instagram.com/michaelgrowx/",
-  },
-  {
-    handle: "@buildkingdommillions",
-    name: "Build Kingdom Millions",
-    what: "Kingdom business carousels, posted daily.",
-    href: "https://www.instagram.com/buildkingdommillions/",
-  },
-  {
-    handle: "@Faithfundedx",
-    name: "Faith Forex",
-    what: "Illustrated trading lessons on X.",
-    href: "https://x.com/Faithfundedx",
-  },
+  { handle: "@aimcrea8", name: "AIMCREA8", line: "Booking websites for clinics and realtors.", href: "https://www.instagram.com/aimcrea8/" },
+  { handle: "@michaelgrowx", name: "God's Generals", line: "Documentary countdowns, posted daily.", href: "https://www.instagram.com/michaelgrowx/" },
+  { handle: "@buildkingdommillions", name: "Build Kingdom Millions", line: "Kingdom business carousels that grow.", href: "https://www.instagram.com/buildkingdommillions/" },
+  { handle: "@Faithfundedx", name: "Faith Forex", line: "Illustrated trading lessons on X.", href: "https://x.com/Faithfundedx" },
 ];
 
 export function Brands() {
   return (
-    <section className="bg-cream">
-      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
+    <section className="relative overflow-hidden bg-cream">
+      <div
+        aria-hidden
+        className="arch-panel pointer-events-none absolute -top-24 left-[6%] h-[380px] w-[260px] border border-line"
+      />
+      <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
         <SectionHeading
           eyebrow="Brands I Run"
           title={
@@ -286,32 +248,25 @@ export function Brands() {
             </>
           }
         />
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="snap-row -mx-5 flex gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
           {BRANDS.map((b, i) => (
-            <Reveal key={b.handle} delay={i * 0.08} className="h-full">
+            <Reveal key={b.handle} delay={i * 0.06} className="shrink-0">
               <a
                 href={b.href}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex h-full flex-col items-center rounded-[28px] border border-line bg-white px-6 pb-8 pt-10 text-center shadow-[0_24px_50px_-38px_rgba(28,27,25,0.45)] transition-all duration-500 hover:-translate-y-2"
+                draggable={false}
+                className="glass group block h-full w-[72vw] max-w-[300px] rounded-[26px] p-6 transition-transform duration-300 hover:-translate-y-1.5 lg:w-auto lg:max-w-none"
               >
-                <span className="arch-sm flex h-16 w-14 items-end justify-center bg-cream pb-2.5 font-display text-xl text-flame transition-colors duration-500 group-hover:bg-char group-hover:text-paper">
-                  {b.name.charAt(0)}
-                </span>
-                <span className="mt-5 text-[11px] font-bold uppercase tracking-[0.22em] text-flame">
+                <span className="text-xs font-bold uppercase tracking-[0.24em] text-flame">
                   {b.handle}
                 </span>
-                <span className="font-display mt-2 text-2xl uppercase leading-tight text-char">
+                <span className="font-display mt-3 block text-2xl uppercase leading-tight text-char">
                   {b.name}
                 </span>
-                <span className="mt-3 flex-1 text-sm leading-relaxed text-smoke">
-                  {b.what}
-                </span>
-                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-char transition group-hover:text-flame">
-                  Visit brand
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
-                    <path d="M7 17L17 7M9 7h8v8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+                <span className="mt-2 block text-sm leading-relaxed text-smoke">{b.line}</span>
+                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-char transition group-hover:text-flame">
+                  Visit →
                 </span>
               </a>
             </Reveal>
@@ -324,16 +279,16 @@ export function Brands() {
 
 const FAQS = [
   {
-    q: "How much does a project cost?",
+    q: "How much does it cost?",
     a: "Fixed package pricing where possible, quoted clearly after a short chat. No vague ranges.",
   },
   {
-    q: "How fast can you deliver?",
-    a: "Homepage concepts in days. Carousels and edits turn around fast. Timelines agreed upfront.",
+    q: "How fast can we launch?",
+    a: "Websites in days, not months. Design and video systems start with a sample you approve first.",
   },
   {
-    q: "Do you offer revisions?",
-    a: "Yes. You approve the direction first, then we refine until you are proud to launch it.",
+    q: "What do you need from me?",
+    a: "Your offer, your audience, and your existing content. I handle the rest.",
   },
   {
     q: "How do we start?",
@@ -352,11 +307,8 @@ const FAQS = [
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="relative overflow-hidden bg-paper">
-      <div
-        aria-hidden
-        className="arch-panel pointer-events-none absolute -top-32 right-[4%] h-[420px] w-[280px] bg-cream"
-      />
+    <section id="faq" className="relative overflow-hidden">
+      <ParallaxBg src="/images/bg-faq.jpg" />
       <div className="relative mx-auto max-w-4xl px-5 py-20 sm:px-8 sm:py-28">
         <SectionHeading
           eyebrow="FAQ"
@@ -372,8 +324,8 @@ export function Faq() {
             return (
               <Reveal key={f.q} delay={i * 0.05}>
                 <div
-                  className={`overflow-hidden rounded-[24px] border bg-white transition-colors duration-500 ${
-                    isOpen ? "border-flame/60 shadow-[0_24px_50px_-36px_rgba(249,115,22,0.6)]" : "border-line"
+                  className={`glass overflow-hidden rounded-[24px] transition-shadow duration-500 ${
+                    isOpen ? "shadow-[0_24px_50px_-30px_rgba(249,115,22,0.65)]" : ""
                   }`}
                 >
                   <button
@@ -388,7 +340,7 @@ export function Faq() {
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-500 ${
                         isOpen
                           ? "rotate-45 border-flame bg-flame text-white"
-                          : "border-line text-char"
+                          : "border-line bg-white/70 text-char"
                       }`}
                     >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -404,9 +356,7 @@ export function Faq() {
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                       >
-                        <p className="px-6 pb-6 leading-relaxed text-smoke sm:px-8">
-                          {f.a}
-                        </p>
+                        <p className="px-6 pb-6 leading-relaxed text-smoke sm:px-8">{f.a}</p>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -472,7 +422,8 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" className="grain relative overflow-hidden bg-cream">
+    <section id="contact" className="relative overflow-hidden">
+      <ParallaxBg src="/images/bg-contact.jpg" />
       <div className="relative mx-auto grid max-w-7xl items-start gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-2 lg:gap-16">
         <div>
           <SectionHeading
@@ -487,10 +438,10 @@ export function Contact() {
           <Reveal>
             <div className="space-y-4">
               <a
-                href="https://wa.me/2349032811254?text=Hi%20Dev%2C%20I%20want%20to%20start%20a%20project."
+                href={wa("Hi Dev, I want to start a project.")}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-4 rounded-[24px] border border-line bg-white p-5 shadow-[0_20px_44px_-34px_rgba(28,27,25,0.5)] transition hover:border-flame/60"
+                className="glass flex items-center gap-4 rounded-[24px] p-5 transition hover:border-flame/60"
               >
                 <span className="arch-sm flex h-14 w-12 shrink-0 items-end justify-center bg-flame pb-2.5 text-white">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -504,7 +455,7 @@ export function Contact() {
               </a>
               <a
                 href="mailto:aimdev.xyz@gmail.com"
-                className="flex items-center gap-4 rounded-[24px] border border-line bg-white p-5 shadow-[0_20px_44px_-34px_rgba(28,27,25,0.5)] transition hover:border-flame/60"
+                className="glass flex items-center gap-4 rounded-[24px] p-5 transition hover:border-flame/60"
               >
                 <span className="arch-sm flex h-14 w-12 shrink-0 items-end justify-center bg-cream pb-2.5 text-flame">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -528,7 +479,7 @@ export function Contact() {
                     href={l.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-full border border-line bg-white px-4 py-2 text-sm text-char/80 transition hover:border-flame hover:text-flame"
+                    className="glass rounded-full px-4 py-2 text-sm font-medium text-char/85 transition hover:text-flame"
                   >
                     {l.label}
                   </a>
@@ -540,7 +491,7 @@ export function Contact() {
         <Reveal delay={0.1}>
           <form
             onSubmit={onSubmit}
-            className="arch-card border border-line bg-white px-6 pb-8 pt-14 shadow-[0_40px_80px_-48px_rgba(28,27,25,0.55)] sm:px-9"
+            className="glass rounded-[28px] px-6 pb-8 pt-8 sm:px-9"
           >
             <p className="font-display mb-7 text-center text-2xl uppercase text-char">
               Start here

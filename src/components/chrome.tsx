@@ -335,6 +335,56 @@ const NAV = [
   { label: "FAQ", href: "#faq" },
 ];
 
+
+/** Parallax section background art with a soft light overlay for contrast. */
+export function ParallaxBg({
+  src,
+  overlay = "bg-gradient-to-b from-paper/80 via-paper/55 to-paper/85",
+  className = "",
+}: {
+  src: string;
+  overlay?: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    if (reduce || !ref.current) return;
+    const img = ref.current.querySelector("img");
+    if (!img) return;
+    const tween = gsap.fromTo(
+      img,
+      { yPercent: -8 },
+      {
+        yPercent: 8,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ref.current,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      },
+    );
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [reduce]);
+  return (
+    <div ref={ref} aria-hidden className={`absolute inset-0 overflow-hidden ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        className="h-[118%] w-full object-cover"
+      />
+      <div className={`absolute inset-0 ${overlay}`} />
+    </div>
+  );
+}
+
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -345,68 +395,64 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? "border-b border-line bg-paper/85 backdrop-blur-xl"
-          : "border-b border-transparent bg-transparent"
-      }`}
-    >
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">
-        <a href="#top" className="group flex items-center gap-3" aria-label="Home">
-          <span className="arch-sm font-display flex h-11 w-9 items-end justify-center bg-char pb-1.5 text-lg text-paper transition-transform duration-300 group-hover:-rotate-6">
-            A
-          </span>
+    <header className="fixed inset-x-3 top-3 z-50 sm:inset-x-6 sm:top-5">
+      <div
+        className={`glass mx-auto flex max-w-7xl items-center justify-between gap-3 rounded-full transition-all duration-500 ${
+          scrolled ? "px-4 py-2 sm:px-5" : "px-4 py-3 sm:px-6 sm:py-3.5"
+        }`}
+      >
+        <a href="#top" className="flex min-w-0 items-center gap-3" aria-label="AIMCREA8 home">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/logo-mark.png"
+            alt="AIMCREA8 logo"
+            className={`rounded-2xl object-cover transition-all duration-500 ${
+              scrolled ? "h-9 w-9" : "h-11 w-11"
+            }`}
+          />
           <span className="leading-none">
-            <span className="font-display block text-lg tracking-wide text-char">
-              AIMCREA8
+            <span className="font-display block whitespace-nowrap text-base uppercase tracking-wide text-char sm:text-xl">
+              Aim<span className="text-flame">crea8</span>
             </span>
-            <span className="hidden text-[10px] uppercase tracking-[0.28em] text-smoke min-[420px]:block">
+            <span className="mt-0.5 hidden text-[10px] font-semibold uppercase tracking-[0.28em] text-smoke sm:block">
               Michael Akinbodewa
             </span>
           </span>
         </a>
-        <nav className="hidden items-center gap-8 lg:flex" aria-label="Primary">
-          {NAV.map((item) => (
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          {NAV.map((n) => (
             <a
-              key={item.href}
-              href={item.href}
-              className="group relative text-sm font-medium text-char/75 transition hover:text-char"
+              key={n.href}
+              href={n.href}
+              className="rounded-full px-4 py-2 text-sm font-semibold text-char/75 transition hover:bg-white/70 hover:text-char"
             >
-              {item.label}
-              <span className="absolute -bottom-1.5 left-0 h-[2px] w-0 bg-flame transition-all duration-300 group-hover:w-full" />
+              {n.label}
             </a>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
-          <Magnetic className="hidden sm:inline-block">
+        <div className="flex items-center gap-2">
+          <Magnetic>
             <a
               href="#contact"
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-flame px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_10px_30px_-10px_rgba(249,115,22,0.7)] transition hover:bg-ember sm:px-5 sm:text-sm"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-flame px-4 py-2.5 text-[13px] font-bold text-white shadow-[0_14px_34px_-12px_rgba(249,115,22,0.9)] transition hover:bg-ember sm:gap-2 sm:px-5 sm:text-sm"
             >
               Start a project
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
-                <path
-                  d="M5 12h14M13 6l6 6-6 6"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </a>
           </Magnetic>
           <button
             onClick={() => setOpen((v) => !v)}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white/70 text-char lg:hidden"
-            aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
+            aria-label="Toggle menu"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white/70 text-char lg:hidden"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
               {open ? (
-                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
               ) : (
-                <path d="M4 8h16M4 16h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                <path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
               )}
             </svg>
           </button>
@@ -415,35 +461,34 @@ export function Header() {
       <AnimatePresence>
         {open && (
           <motion.nav
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-line bg-paper/95 backdrop-blur-xl lg:hidden"
+            initial={{ opacity: 0, y: -12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12, scale: 0.98 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="glass mx-auto mt-2 max-w-7xl rounded-[28px] p-3 lg:hidden"
             aria-label="Mobile"
           >
-            <div className="space-y-1 px-5 py-4">
-              {NAV.map((item, i) => (
-                <motion.a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.05 * i }}
-                  className="font-display block rounded-2xl px-3 py-3 text-2xl uppercase text-char hover:bg-cream"
-                >
-                  {item.label}
-                </motion.a>
-              ))}
-              <a
-                href="#contact"
+            {NAV.map((n, i) => (
+              <motion.a
+                key={n.href}
+                href={n.href}
                 onClick={() => setOpen(false)}
-                className="mt-3 block rounded-full bg-flame px-5 py-3.5 text-center font-semibold text-white"
+                initial={{ opacity: 0, x: -14 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.05 }}
+                className="font-display flex items-center justify-between rounded-2xl px-4 py-3.5 text-xl uppercase text-char transition hover:bg-white/70"
               >
-                Start a project
-              </a>
-            </div>
+                {n.label}
+                <span className="text-flame">→</span>
+              </motion.a>
+            ))}
+            <a
+              href="#contact"
+              onClick={() => setOpen(false)}
+              className="mt-2 block rounded-full bg-flame px-5 py-3.5 text-center font-bold text-white"
+            >
+              Start a project
+            </a>
           </motion.nav>
         )}
       </AnimatePresence>
@@ -451,7 +496,29 @@ export function Header() {
   );
 }
 
-function LagosClock() {
+export function WhatsAppFloat() {
+  return (
+    <motion.a
+      href="https://wa.me/2349032811254?text=Hi%20Dev%2C%20I%20want%20to%20start%20a%20project."
+      target="_blank"
+      rel="noreferrer"
+      aria-label="Chat on WhatsApp"
+      initial={{ opacity: 0, scale: 0.6, y: 20 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ delay: 1.6, type: "spring", stiffness: 260, damping: 18 }}
+      whileHover={{ scale: 1.08 }}
+      whileTap={{ scale: 0.94 }}
+      className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_18px_40px_-12px_rgba(37,211,102,0.8)] sm:bottom-7 sm:right-7"
+    >
+      <svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z" />
+      </svg>
+      <span className="animate-pulse-dot absolute right-0.5 top-0.5 h-3 w-3 rounded-full bg-flame ring-2 ring-white" aria-hidden />
+    </motion.a>
+  );
+}
+
+export function Footer() {
   const [time, setTime] = useState("");
   useEffect(() => {
     const fmt = new Intl.DateTimeFormat("en-GB", {
@@ -465,106 +532,78 @@ function LagosClock() {
     const id = setInterval(update, 1000);
     return () => clearInterval(id);
   }, []);
-  return <span className="tabular-nums">{time} WAT</span>;
-}
-
-export function Footer() {
   return (
-    <footer className="relative bg-paper px-3 pt-6 sm:px-5">
-      <div className="arch-panel relative overflow-hidden bg-char">
-        <div className="mx-auto max-w-7xl px-5 pb-12 pt-24 sm:px-8 sm:pt-32">
-          <div className="flex flex-col items-center text-center">
-            <Reveal>
-              <p className="font-display text-5xl uppercase leading-[0.95] text-paper sm:text-7xl">
-                Let us build
-                <br />
-                <span className="text-flame">your next win.</span>
-              </p>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <Magnetic className="mt-9">
-                <a
-                  href="https://wa.me/2349032811254?text=Hi%20Dev%2C%20I%20want%20to%20start%20a%20project."
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2.5 rounded-full bg-flame px-8 py-4 font-semibold text-white transition hover:bg-ember"
-                >
-                  Chat on WhatsApp
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
-                    <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </a>
-              </Magnetic>
-            </Reveal>
-          </div>
-          <div className="mt-16 flex flex-col gap-8 border-t border-paper/10 pt-10 lg:flex-row lg:items-start lg:justify-between">
-            <div>
-              <p className="font-display text-2xl uppercase text-paper">AIMCREA8</p>
-              <p className="mt-2 max-w-xs text-sm leading-relaxed text-paper/60">
-                Websites, designs, and videos that turn scrollers into clients.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-x-14 gap-y-6 text-sm">
-              <div>
-                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-paper/50">
-                  Explore
-                </p>
-                <ul className="space-y-2">
-                  {NAV.map((n) => (
-                    <li key={n.href}>
-                      <a href={n.href} className="text-paper/80 transition hover:text-flame">
-                        {n.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-paper/50">
-                  Connect
-                </p>
-                <ul className="space-y-2">
-                  <li>
-                    <a href="https://wa.me/2349032811254" target="_blank" rel="noreferrer" className="text-paper/80 transition hover:text-flame">
-                      WhatsApp
-                    </a>
-                  </li>
-                  <li>
-                    <a href="mailto:aimdev.xyz@gmail.com" className="text-paper/80 transition hover:text-flame">
-                      Email
-                    </a>
-                  </li>
-                  <li>
-                    <a href="https://www.linkedin.com/in/michael-akinbodewa-8a3908457/" target="_blank" rel="noreferrer" className="text-paper/80 transition hover:text-flame">
-                      LinkedIn
-                    </a>
-                  </li>
-                  <li>
-                    <a href="https://www.instagram.com/aimcrea8/" target="_blank" rel="noreferrer" className="text-paper/80 transition hover:text-flame">
-                      Instagram
-                    </a>
-                  </li>
-                  <li>
-                    <a href="https://x.com/Faithfundedx" target="_blank" rel="noreferrer" className="text-paper/80 transition hover:text-flame">
-                      X
-                    </a>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          <div className="mt-12 flex flex-col gap-3 border-t border-paper/10 pt-6 text-xs text-paper/50 sm:flex-row sm:items-center sm:justify-between">
-            <p>© 2026 Michael Akinbodewa. All rights reserved.</p>
-            <p>
-              Lagos, Nigeria · <LagosClock />
+    <footer className="relative overflow-hidden bg-char text-paper">
+      <div className="relative mx-auto max-w-7xl px-5 pb-10 pt-16 sm:px-8 sm:pt-20">
+        <div className="flex flex-wrap items-start justify-between gap-10">
+          <div>
+            <a href="#top" className="flex items-center gap-3" aria-label="Back to top">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/logo-mark.png"
+                alt="AIMCREA8 logo"
+                className="h-12 w-12 rounded-2xl object-cover"
+              />
+              <span className="font-display text-2xl uppercase">
+                Aim<span className="text-flame">crea8</span>
+              </span>
+            </a>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-paper/60">
+              Sites, designs, and videos that turn scrollers into clients.
             </p>
+            <p className="mt-5 text-sm text-paper/60">
+              Lagos, Nigeria · <span className="font-semibold text-paper">{time}</span> local
+            </p>
+          </div>
+          <nav className="grid grid-cols-2 gap-x-14 gap-y-3 text-sm" aria-label="Footer">
+            {NAV.map((n) => (
+              <a key={n.href} href={n.href} className="text-paper/70 transition hover:text-flame">
+                {n.label}
+              </a>
+            ))}
+            <a href="#contact" className="text-paper/70 transition hover:text-flame">
+              Contact
+            </a>
+          </nav>
+          <div className="space-y-3 text-sm">
+            <a
+              href="https://wa.me/2349032811254?text=Hi%20Dev%2C%20I%20want%20to%20start%20a%20project."
+              target="_blank"
+              rel="noreferrer"
+              className="block text-paper/70 transition hover:text-flame"
+            >
+              WhatsApp +234 903 281 1254
+            </a>
+            <a href="mailto:aimdev.xyz@gmail.com" className="block text-paper/70 transition hover:text-flame">
+              aimdev.xyz@gmail.com
+            </a>
+            <a
+              href="https://www.linkedin.com/in/michael-akinbodewa-8a3908457/"
+              target="_blank"
+              rel="noreferrer"
+              className="block text-paper/70 transition hover:text-flame"
+            >
+              LinkedIn
+            </a>
+            <a
+              href="https://www.instagram.com/aimcrea8/"
+              target="_blank"
+              rel="noreferrer"
+              className="block text-paper/70 transition hover:text-flame"
+            >
+              Instagram @aimcrea8
+            </a>
           </div>
         </div>
         <div
           aria-hidden
-          className="font-display pointer-events-none absolute -bottom-8 left-0 right-0 text-center text-[19vw] leading-none text-paper/[0.04] select-none"
+          className="font-display pointer-events-none mt-14 select-none text-center text-[18vw] uppercase leading-[0.8] text-paper/[0.06] sm:text-[13rem]"
         >
-          AIMCREA8
+          Aimcrea8
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-paper/10 pt-6 text-xs text-paper/45">
+          <span>© 2026 Michael Akinbodewa. All rights reserved.</span>
+          <span>Premium or nothing.</span>
         </div>
       </div>
     </footer>

@@ -17,7 +17,7 @@ import {
   siWhatsapp,
   type SimpleIcon,
 } from "simple-icons";
-import { SectionHeading, Reveal } from "./chrome";
+import { SectionHeading, Reveal, ParallaxBg } from "./chrome";
 
 interface Tool {
   name: string;
@@ -78,7 +78,7 @@ function ToolChip({ tool, index }: { tool: Tool; index: number }) {
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.55, delay: (index % 8) * 0.05, ease: [0.22, 1, 0.36, 1] }}
       whileHover={reduce ? undefined : { y: -6 }}
-      className="group flex w-[104px] flex-col items-center gap-3 rounded-[20px] border border-line bg-white px-3 pb-4 pt-5 text-center shadow-[0_16px_36px_-28px_rgba(28,27,25,0.45)] transition-shadow duration-300 hover:shadow-[0_28px_50px_-28px_rgba(28,27,25,0.5)] sm:w-[118px]"
+      className="glass group flex w-[104px] shrink-0 flex-col items-center gap-3 rounded-[20px] px-3 pb-4 pt-5 text-center sm:w-[118px]"
     >
       {tool.icon ? (
         <svg
@@ -114,11 +114,8 @@ function ToolChip({ tool, index }: { tool: Tool; index: number }) {
 
 export function Tools() {
   return (
-    <section id="tools" className="relative overflow-hidden bg-paper">
-      <div
-        aria-hidden
-        className="arch-panel pointer-events-none absolute -top-32 left-[4%] h-[420px] w-[280px] border border-line"
-      />
+    <section id="tools" className="relative overflow-hidden">
+      <ParallaxBg src="/images/bg-tools.jpg" />
       <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
         <SectionHeading
           eyebrow="Tools"
@@ -137,7 +134,7 @@ export function Tools() {
                   <span className="h-px flex-1 bg-line" />
                 </h3>
               </Reveal>
-              <div className="flex flex-wrap gap-3 sm:gap-4">
+              <div className="snap-row -mx-5 flex gap-3 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:flex-wrap sm:gap-4 sm:overflow-visible sm:px-8">
                 {cat.tools.map((tool, i) => (
                   <ToolChip key={tool.name} tool={tool} index={i} />
                 ))}

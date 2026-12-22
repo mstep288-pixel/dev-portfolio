@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Anton, Montserrat } from "next/font/google";
 import "./globals.css";
-import { SmoothScroll, Cursor, Preloader, Header, Footer } from "@/components/chrome";
+import { SmoothScroll, Cursor, Preloader, Header, Footer, WhatsAppFloat } from "@/components/chrome";
 
 const anton = Anton({
   subsets: ["latin"],
@@ -29,14 +29,15 @@ export const metadata: Metadata = {
     description:
       "Booking websites, premium carousels, and short-form video engineered for bookings, showings, and sales.",
     type: "website",
-    images: [{ url: "/images/hero-illustration.jpg", width: 1536, height: 1024 }],
+    images: [{ url: "/images/bg-hero.jpg", width: 1920, height: 1080 }],
   },
+  icons: { icon: "/images/logo-mark.png", apple: "/images/logo-mark.png" },
   twitter: {
     card: "summary_large_image",
     title: "Michael Akinbodewa | Websites, Design and Video That Convert",
     description:
       "Booking websites, premium carousels, and short-form video engineered for bookings, showings, and sales.",
-    images: ["/images/hero-illustration.jpg"],
+    images: ["/images/bg-hero.jpg"],
   },
 };
 
@@ -52,6 +53,7 @@ export default function RootLayout({
           <Header />
           <main>{children}</main>
           <Footer />
+          <WhatsAppFloat />
         </SmoothScroll>
       </body>
     </html>
