@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
-import { Anton, Montserrat } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SmoothScroll, Cursor, Preloader, Header, Footer, WhatsAppFloat } from "@/components/chrome";
 
-const anton = Anton({
-  subsets: ["latin"],
+const anton = localFont({
+  src: "../fonts/anton-400.woff2",
   weight: "400",
   variable: "--font-anton",
   display: "swap",
 });
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const montserrat = localFont({
+  src: [
+    { path: "../fonts/montserrat-400.woff2", weight: "400" },
+    { path: "../fonts/montserrat-500.woff2", weight: "500" },
+    { path: "../fonts/montserrat-600.woff2", weight: "600" },
+    { path: "../fonts/montserrat-700.woff2", weight: "700" },
+  ],
   variable: "--font-montserrat",
   display: "swap",
 });
