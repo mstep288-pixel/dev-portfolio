@@ -1,32 +1,17 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { SmoothScroll, Cursor, Preloader, Header, Footer, WhatsAppFloat } from "@/components/chrome";
+import { SmoothScroll, Header, Footer, WhatsAppFloat } from "@/components/chrome";
 
-const anton = localFont({
-  src: "../fonts/anton-400.woff2",
-  weight: "400",
-  variable: "--font-anton",
-  display: "swap",
-});
-
-const montserrat = localFont({
+/* Self-hosted Inter only. No build-time Google fetch. */
+const inter = localFont({
   src: [
-    { path: "../fonts/montserrat-400.woff2", weight: "400" },
-    { path: "../fonts/montserrat-500.woff2", weight: "500" },
-    { path: "../fonts/montserrat-600.woff2", weight: "600" },
-    { path: "../fonts/montserrat-700.woff2", weight: "700" },
+    { path: "../fonts/inter-400.woff2", weight: "400" },
+    { path: "../fonts/inter-500.woff2", weight: "500" },
+    { path: "../fonts/inter-600.woff2", weight: "600" },
+    { path: "../fonts/inter-700.woff2", weight: "700" },
   ],
-  variable: "--font-montserrat",
-  display: "swap",
-});
-
-const caveat = localFont({
-  src: [
-    { path: "../fonts/caveat-600.woff2", weight: "600" },
-    { path: "../fonts/caveat-700.woff2", weight: "700" },
-  ],
-  variable: "--font-caveat",
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -42,7 +27,7 @@ export const metadata: Metadata = {
     description:
       "Booking websites, premium carousels, and short-form video engineered for bookings, showings, and sales.",
     type: "website",
-    images: [{ url: "/images/bg-hero-dark.jpg", width: 1920, height: 1080 }],
+    images: [{ url: "/works/site-christone.jpg", width: 1280, height: 800 }],
   },
   icons: { icon: "/images/logo-mark.png", apple: "/images/logo-mark.png" },
   twitter: {
@@ -50,7 +35,7 @@ export const metadata: Metadata = {
     title: "Michael Akinbodewa | Websites, Design and Video That Convert",
     description:
       "Booking websites, premium carousels, and short-form video engineered for bookings, showings, and sales.",
-    images: ["/images/bg-hero-dark.jpg"],
+    images: ["/works/site-christone.jpg"],
   },
 };
 
@@ -58,11 +43,9 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${anton.variable} ${montserrat.variable} ${caveat.variable}`}>
-      <body>
+    <html lang="en" className={inter.variable}>
+      <body className="grain">
         <SmoothScroll>
-          <Preloader />
-          <Cursor />
           <Header />
           <main>{children}</main>
           <Footer />

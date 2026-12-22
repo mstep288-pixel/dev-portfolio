@@ -1,150 +1,179 @@
 "use client";
 
-import { type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Magnetic, ParallaxBg } from "./chrome";
+import { EASE } from "./chrome";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+const BRANDS = ["@aimcrea8", "@michaelgrowx", "@buildkingdommillions", "Faith Forex"];
 
-function KineticLine({ children, delay }: { children: ReactNode; delay: number }) {
-  const reduce = useReducedMotion();
-  return (
-    <span className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
-      <motion.span
-        className="block"
-        initial={reduce ? false : { y: "110%" }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.95, delay, ease: EASE }}
-      >
-        {children}
-      </motion.span>
-    </span>
-  );
-}
-
-/** Orange marker highlight behind a key word. */
-function Mark({ children }: { children: ReactNode }) {
-  return (
-    <span className="relative inline-block whitespace-nowrap px-[0.14em]">
-      <span
-        aria-hidden
-        className="absolute inset-x-0 bottom-[0.04em] top-[0.14em] -rotate-1 rounded-[0.14em] bg-flame"
-      />
-      <span className="relative text-white">{children}</span>
-    </span>
-  );
+function fadeUp(delay: number, reduce: boolean | null) {
+  return {
+    initial: reduce ? false : { opacity: 0, y: 24 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.8, delay, ease: EASE },
+  } as const;
 }
 
 export function Hero() {
   const reduce = useReducedMotion();
 
   return (
-    <section id="top" className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[#0b0a09] text-paper">
-      <ParallaxBg
-        src="/images/bg-hero-dark.jpg"
-        overlay="bg-gradient-to-b from-black/55 via-black/25 to-black/75"
-        eager
+    <section id="top" className="relative overflow-hidden">
+      {/* Atmosphere: fine grid plus one soft orange glow. Nothing else. */}
+      <div aria-hidden className="grid-bg absolute inset-0" />
+      <div
+        aria-hidden
+        className="absolute left-1/2 top-[-320px] h-[560px] w-[900px] -translate-x-1/2 rounded-full bg-flame/[0.13] blur-[140px]"
       />
-      <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-center px-5 pb-14 pt-32 text-center sm:px-8 sm:pt-36">
-        <h1 className="font-display text-[10vw] uppercase leading-[0.98] tracking-[0.005em] text-paper min-[560px]:text-[56px] sm:text-[64px] md:text-7xl lg:text-8xl xl:text-[7.75rem]">
-          <KineticLine delay={1.2}>Sites. Designs. Videos</KineticLine>
-          <KineticLine delay={1.34}>
-            that turn <Mark>scrollers</Mark>
-          </KineticLine>
-          <KineticLine delay={1.48}>
-            into{" "}
-            <span className="text-flame underline decoration-flame/40 decoration-[0.07em] underline-offset-[0.14em]">
-              clients.
-            </span>
-          </KineticLine>
-        </h1>
+
+      <div className="relative mx-auto max-w-[1200px] px-5 pt-32 text-center sm:px-8 sm:pt-40">
+        <motion.div {...fadeUp(0.05, reduce)} className="flex justify-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-zinc-300">
+            <span className="animate-pulse-dot h-1.5 w-1.5 rounded-full bg-flame" aria-hidden />
+            Available for new projects
+          </span>
+        </motion.div>
+
+        <motion.h1
+          {...fadeUp(0.14, reduce)}
+          data-hero-headline
+          className="mx-auto mt-7 max-w-4xl text-[38px] font-semibold leading-[1.06] tracking-[-0.035em] text-zinc-50 min-[420px]:text-[44px] sm:text-6xl lg:text-[76px]"
+        >
+          <span className="block">Sites. Designs.</span>
+          <span className="block">Videos that turn</span>
+          <span className="block">
+            scrollers to <span className="text-flame">clients.</span>
+          </span>
+        </motion.h1>
 
         <motion.p
-          initial={reduce ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 1.78, ease: EASE }}
-          className="mt-6 max-w-xl text-[15px] leading-relaxed text-paper/75 sm:text-lg"
+          {...fadeUp(0.24, reduce)}
+          data-hero-sub
+          className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-zinc-400 sm:text-lg"
         >
           Booking websites, carousels, and video
-          <br className="sm:hidden" /> for brands that want clients, not views.
-        </motion.p>
-        <motion.p
-          initial={reduce ? false : { opacity: 0, rotate: -4, y: 10 }}
-          animate={{ opacity: 1, rotate: -2.5, y: 0 }}
-          transition={{ duration: 0.7, delay: 1.86, ease: EASE }}
-          className="font-hand mt-3 text-[26px] leading-none text-flame sm:text-3xl"
-        >
-          premium or nothing, that is the standard
+          <br /> for brands that want clients, not views.
         </motion.p>
 
         <motion.div
-          initial={reduce ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 1.9, ease: EASE }}
-          className="mt-8 flex flex-wrap items-center justify-center gap-3"
+          {...fadeUp(0.34, reduce)}
+          className="mt-9 flex flex-wrap items-center justify-center gap-3"
         >
-          <Magnetic>
-            <a
-              href="#work"
-              className="glass-dark inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-bold text-paper transition hover:text-flame"
-            >
-              View the work
-            </a>
-          </Magnetic>
+          <a
+            href="#contact"
+            className="inline-flex items-center rounded-full bg-flame px-6 py-3 text-[15px] font-semibold text-white shadow-[0_12px_32px_-10px_rgba(249,115,22,0.7)] transition hover:bg-ember"
+          >
+            Start a project
+          </a>
+          <a
+            href="#work"
+            className="inline-flex items-center rounded-full border border-white/12 bg-white/[0.04] px-6 py-3 text-[15px] font-semibold text-zinc-100 transition hover:border-white/25 hover:bg-white/[0.07]"
+          >
+            View the work
+          </a>
         </motion.div>
 
+        {/* Product showcase */}
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 48 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 0.5, ease: EASE }}
+          className="relative mx-auto mt-16 max-w-[980px] sm:mt-20"
+          style={{ perspective: 1400 }}
+        >
+          <div
+            aria-hidden
+            className="absolute inset-x-8 -bottom-10 h-40 rounded-full bg-flame/20 blur-[90px]"
+          />
+          <motion.a
+            href="https://christone.xyz"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Visit the Christone website, built by Dev"
+            initial={reduce ? false : { rotateX: 7 }}
+            animate={{ rotateX: 0 }}
+            transition={{ duration: 1.2, delay: 0.55, ease: EASE }}
+            className="card relative block overflow-hidden rounded-2xl text-left shadow-[0_48px_96px_-32px_rgba(0,0,0,0.85)]"
+            style={{ transformStyle: "preserve-3d" }}
+          >
+            <span className="flex items-center gap-3 border-b border-white/[0.08] bg-white/[0.03] px-4 py-3">
+              <span className="flex gap-1.5" aria-hidden>
+                <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
+                <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
+                <span className="h-2.5 w-2.5 rounded-full bg-flame/80" />
+              </span>
+              <span className="mx-auto rounded-md bg-white/[0.05] px-3 py-1 text-xs font-medium text-zinc-400">
+                christone.xyz
+              </span>
+              <span className="hidden text-xs font-medium text-zinc-500 sm:block">Live site</span>
+            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/works/site-christone.jpg"
+              alt="Christone website homepage, designed and built by Dev"
+              width={1280}
+              height={800}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              draggable={false}
+              className="block aspect-[16/10] w-full select-none bg-zinc-900 object-contain"
+            />
+          </motion.a>
+
+          {/* Floating proof chips, desktop only */}
+          <motion.div
+            aria-hidden
+            initial={reduce ? false : { opacity: 0, y: 24, rotate: -6 }}
+            animate={{ opacity: 1, y: 0, rotate: -4 }}
+            transition={{ duration: 0.9, delay: 0.95, ease: EASE }}
+            className="card absolute -left-14 top-20 hidden w-[132px] overflow-hidden rounded-xl p-1.5 shadow-[0_32px_64px_-24px_rgba(0,0,0,0.9)] xl:block"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/works/faith-forex-1.jpg"
+              alt=""
+              loading="eager"
+              draggable={false}
+              className="block aspect-[4/5] w-full select-none rounded-lg bg-zinc-900 object-contain"
+            />
+          </motion.div>
+          <motion.div
+            aria-hidden
+            initial={reduce ? false : { opacity: 0, y: 24, rotate: 6 }}
+            animate={{ opacity: 1, y: 0, rotate: 4 }}
+            transition={{ duration: 0.9, delay: 1.05, ease: EASE }}
+            className="card absolute -right-12 bottom-14 hidden w-[104px] overflow-hidden rounded-xl p-1.5 shadow-[0_32px_64px_-24px_rgba(0,0,0,0.9)] xl:block"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/works/gods-generals-poster.jpg"
+              alt=""
+              loading="eager"
+              draggable={false}
+              className="block aspect-[9/16] w-full select-none rounded-lg bg-zinc-900 object-contain"
+            />
+          </motion.div>
+        </motion.div>
       </div>
 
+      {/* Brands strip: one straight line, fully visible */}
       <motion.div
         initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 2.15 }}
-        className="glass-dark relative border-x-0 border-b-0"
+        transition={{ duration: 0.8, delay: 0.9 }}
+        className="relative mt-16 border-y border-white/[0.08] sm:mt-20"
       >
-        <div className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-1.5 overflow-hidden whitespace-nowrap px-4 py-4 sm:justify-center sm:gap-x-6 sm:px-8 lg:gap-x-10">
-          <span className="hidden text-[11px] font-bold uppercase tracking-[0.3em] text-paper/50 lg:inline">
+        <div className="mx-auto flex max-w-[1200px] flex-nowrap items-center justify-between gap-2 whitespace-nowrap px-4 py-5 sm:justify-center sm:gap-x-10 sm:px-8">
+          <span className="hidden text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-600 lg:inline">
             Brands I run daily
           </span>
-          {["@aimcrea8", "@michaelgrowx", "@buildkingdommillions", "Faith Forex"].map((b) => (
-            <span
-              key={b}
-              className="font-display shrink-0 text-[8px] uppercase tracking-[0.01em] text-paper min-[420px]:text-[9.5px] sm:text-[13px] sm:tracking-wide lg:text-base xl:text-lg"
-            >
+          {BRANDS.map((b) => (
+            <span key={b} className="text-[11px] font-medium text-zinc-400 sm:text-sm">
               {b}
             </span>
           ))}
         </div>
       </motion.div>
     </section>
-  );
-}
-
-const MARQUEE_ITEMS = [
-  "Booking Websites",
-  "Carousel Design",
-  "Illustration",
-  "Book Design",
-  "Video Editing",
-  "Social Media",
-  "Motion Design",
-  "Brand Systems",
-];
-
-export function Marquee({ dark = false }: { dark?: boolean }) {
-  const row = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
-  return (
-    <div
-      aria-hidden
-      className={`relative overflow-hidden py-4 ${dark ? "bg-char text-paper" : "bg-flame text-white"}`}
-    >
-      <div className="animate-marquee flex w-max items-center gap-8 pr-8">
-        {row.map((item, i) => (
-          <span key={i} className="flex items-center gap-8 whitespace-nowrap">
-            <span className="font-display text-xl uppercase tracking-wide sm:text-2xl">{item}</span>
-            <span className={`h-2.5 w-2.5 rounded-full ${dark ? "bg-flame" : "bg-white/80"}`} />
-          </span>
-        ))}
-      </div>
-    </div>
   );
 }

@@ -6,13 +6,14 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { SectionHeading, Reveal, ParallaxBg } from "./chrome";
+import { useReducedMotion } from "framer-motion";
+import { SectionHeading, Reveal } from "./chrome";
 
 /* Format-first showcase. Every slide, video, and screenshot shows in full,
-   true aspect ratio, never cropped. Rows scroll left to right. */
+   true aspect ratio, never cropped. Rows swipe and drag, no scrollbar. */
 
 const WA = "https://wa.me/2349032811254";
+const waMsg = (text: string) => `${WA}?text=${encodeURIComponent(text)}`;
 
 function useDragScroll() {
   const ref = useRef<HTMLDivElement>(null);
@@ -50,7 +51,6 @@ function useDragScroll() {
       }
     },
   };
-
   return { ref, handlers };
 }
 
@@ -58,44 +58,23 @@ function RowShell({
   chip,
   title,
   line,
-  tone = "plain",
   children,
 }: {
   chip: string;
   title: string;
   line: string;
-  tone?: "plain" | "cream" | "dark";
   children: ReactNode;
 }) {
   const { ref, handlers } = useDragScroll();
-  const dark = tone === "dark";
-  const panel =
-    tone === "dark"
-      ? "bg-char py-10 sm:py-12"
-      : tone === "cream"
-        ? "bg-cream/70 py-10 sm:py-12"
-        : "";
   return (
-    <div className={`relative ${panel}`}>
+    <div>
       <Reveal>
-        <div className="mb-5 px-5 sm:px-8">
-          <span
-            className={`inline-block rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.24em] ${
-              dark ? "glass-dark text-flame" : "glass text-flame"
-            }`}
-          >
-            {chip}
-          </span>
-          <h3
-            className={`font-display mt-3 text-3xl uppercase leading-none sm:text-4xl ${
-              dark ? "text-paper" : "text-char"
-            }`}
-          >
+        <div className="mb-6 px-5 sm:px-8">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-flame">{chip}</p>
+          <h3 className="mt-2.5 text-2xl font-semibold tracking-[-0.02em] text-zinc-50 sm:text-3xl">
             {title}
           </h3>
-          <p className={`mt-1.5 text-sm font-medium ${dark ? "text-paper/65" : "text-smoke"}`}>
-            {line}
-          </p>
+          <p className="mt-1.5 text-sm text-zinc-500 sm:text-[15px]">{line}</p>
         </div>
       </Reveal>
       <div
@@ -112,7 +91,7 @@ function RowShell({
 
 function SlideCard({ src, alt, eager = false }: { src: string; alt: string; eager?: boolean }) {
   return (
-    <figure className="glass-soft w-[72vw] max-w-[340px] shrink-0 rounded-[24px] p-2.5 sm:w-[320px]">
+    <figure className="card card-hover w-[70vw] max-w-[320px] shrink-0 rounded-2xl p-2 sm:w-[300px]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
@@ -123,9 +102,41 @@ function SlideCard({ src, alt, eager = false }: { src: string; alt: string; eage
         fetchPriority={eager ? "high" : "auto"}
         decoding="async"
         draggable={false}
-        className="block aspect-[4/5] w-full select-none rounded-[16px] bg-cream object-contain"
+        className="block aspect-[4/5] w-full select-none rounded-[10px] bg-zinc-900 object-contain"
       />
     </figure>
+  );
+}
+
+function EndCard({
+  title,
+  line,
+  cta,
+  href,
+  widthClass = "w-[62vw] max-w-[280px] sm:w-[260px]",
+}: {
+  title: string;
+  line?: string;
+  cta: string;
+  href: string;
+  widthClass?: string;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      draggable={false}
+      className={`card card-hover flex shrink-0 flex-col items-start justify-end rounded-2xl p-6 ${widthClass}`}
+    >
+      <span className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-zinc-50">
+        {title}
+      </span>
+      {line && <span className="mt-2 text-sm leading-relaxed text-zinc-500">{line}</span>}
+      <span className="mt-5 inline-flex items-center rounded-full bg-flame px-4 py-2 text-sm font-semibold text-white">
+        {cta}
+      </span>
+    </a>
   );
 }
 
@@ -167,7 +178,7 @@ function AutoVideo({
       playsInline
       preload="metadata"
       controls={reduce ?? false}
-      className={`block w-full select-none rounded-[16px] bg-char object-contain ${ratioClass}`}
+      className={`block w-full select-none rounded-[10px] bg-zinc-900 object-contain ${ratioClass}`}
     />
   );
 }
@@ -189,14 +200,21 @@ function ReelCard({
 }) {
   const inner = (
     <>
-      <AutoVideo src={src} poster={poster} label={title} ratioClass={square ? "aspect-square" : "aspect-[9/16]"} />
-      <div className="px-2 pb-1 pt-3">
-        <h4 className="font-display text-lg uppercase leading-tight text-char">{title}</h4>
-        <p className="mt-1 text-sm leading-snug text-smoke">{line}</p>
+      <AutoVideo
+        src={src}
+        poster={poster}
+        label={title}
+        ratioClass={square ? "aspect-square" : "aspect-[9/16]"}
+      />
+      <div className="px-2 pb-1.5 pt-3.5">
+        <h4 className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-50">{title}</h4>
+        <p className="mt-1 text-sm leading-snug text-zinc-500">{line}</p>
       </div>
     </>
   );
-  const cls = `glass-soft block shrink-0 rounded-[24px] p-2.5 ${square ? "w-[78vw] max-w-[360px] sm:w-[340px]" : "w-[62vw] max-w-[280px] sm:w-[260px]"}`;
+  const cls = `card card-hover block shrink-0 rounded-2xl p-2 ${
+    square ? "w-[76vw] max-w-[340px] sm:w-[320px]" : "w-[60vw] max-w-[260px] sm:w-[244px]"
+  }`;
   return href ? (
     <a href={href} target="_blank" rel="noreferrer" className={cls} draggable={false}>
       {inner}
@@ -229,15 +247,15 @@ function BrowserCard({
       href={href}
       {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
       draggable={false}
-      className="glass-soft block w-[86vw] max-w-[560px] shrink-0 rounded-[24px] p-2.5 sm:w-[540px]"
+      className="card card-hover block w-[84vw] max-w-[520px] shrink-0 rounded-2xl p-2 sm:w-[500px]"
     >
-      <span className="flex items-center gap-2 px-2 pb-2.5 pt-1.5">
+      <span className="flex items-center gap-2.5 px-2 pb-2.5 pt-1.5">
         <span className="flex gap-1.5" aria-hidden>
-          <span className="h-2.5 w-2.5 rounded-full bg-flame/80" />
-          <span className="h-2.5 w-2.5 rounded-full bg-char/25" />
-          <span className="h-2.5 w-2.5 rounded-full bg-char/25" />
+          <span className="h-2 w-2 rounded-full bg-zinc-700" />
+          <span className="h-2 w-2 rounded-full bg-zinc-700" />
+          <span className="h-2 w-2 rounded-full bg-flame/80" />
         </span>
-        <span className="truncate rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-smoke">
+        <span className="truncate rounded-md bg-white/[0.05] px-2.5 py-0.5 text-xs font-medium text-zinc-400">
           {domain}
         </span>
       </span>
@@ -245,17 +263,19 @@ function BrowserCard({
       <img
         src={src}
         alt={alt}
-        width={1440}
-        height={900}
+        width={1280}
+        height={800}
         loading={eager ? "eager" : "lazy"}
         fetchPriority={eager ? "high" : "auto"}
         decoding="async"
         draggable={false}
-        className="block aspect-[16/10] w-full select-none rounded-[16px] bg-cream object-contain"
+        className="block aspect-[16/10] w-full select-none rounded-[10px] bg-zinc-900 object-contain"
       />
-      <span className="block px-2 pb-1 pt-3">
-        <span className="font-display block text-lg uppercase leading-tight text-char">{title}</span>
-        <span className="mt-1 block text-sm leading-snug text-smoke">{line}</span>
+      <span className="block px-2 pb-1.5 pt-3.5">
+        <span className="block text-[15px] font-semibold tracking-[-0.01em] text-zinc-50">
+          {title}
+        </span>
+        <span className="mt-1 block text-sm leading-snug text-zinc-500">{line}</span>
       </span>
     </a>
   );
@@ -266,47 +286,30 @@ const JOSEPH_SLIDES = [1, 2, 3, 4, 5, 6].map((n) => `/works/joseph-${n}.jpg`);
 
 export function Works() {
   return (
-    <section id="work" className="relative overflow-hidden">
-      <ParallaxBg
-        src="/images/hero-illustration.jpg"
-        overlay="bg-gradient-to-b from-paper/92 via-paper/82 to-paper/94"
-      />
-      <div className="relative mx-auto max-w-7xl py-20 sm:py-28">
+    <section id="work" className="relative">
+      <div className="mx-auto max-w-[1200px] py-24 sm:py-32">
         <div className="px-5 sm:px-8">
           <SectionHeading
-            eyebrow="Selected Work"
+            eyebrow="Selected work"
             title={
               <>
                 Work that <span className="text-flame">wins clients</span>
               </>
             }
-            sub="Full frames, nothing cropped."
+            sub="Full frames, nothing cropped. Every format, exactly as it shipped."
           />
         </div>
 
         <div className="space-y-16 sm:space-y-20">
-          <RowShell
-            chip="Carousels"
-            title="Faith Forex"
-            line="Daily trading lessons on X. Built to be saved."
-          >
+          <RowShell chip="Carousels" title="Faith Forex" line="Daily trading lessons on X. Built to be saved.">
             {FAITH_SLIDES.map((src, i) => (
               <SlideCard key={src} src={src} alt={`Faith Forex carousel design ${i + 1}`} eager={i < 2} />
             ))}
-            <a
+            <EndCard
+              title="See it live on X"
+              cta="Open post"
               href="https://x.com/Faithfundedx/status/2135112993059078387"
-              target="_blank"
-              rel="noreferrer"
-              draggable={false}
-              className="glass flex w-[62vw] max-w-[280px] shrink-0 flex-col items-start justify-end rounded-[24px] p-6 sm:w-[260px]"
-            >
-              <span className="font-display text-3xl uppercase leading-tight text-char">
-                See it live on X
-              </span>
-              <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-char px-5 py-2.5 text-sm font-bold text-paper">
-                Open post →
-              </span>
-            </a>
+            />
           </RowShell>
 
           <RowShell
@@ -315,26 +318,22 @@ export function Works() {
             line="The Joseph launch carousel. One idea per slide."
           >
             {JOSEPH_SLIDES.map((src, i) => (
-              <SlideCard key={src} src={src} alt={`Build Kingdom Millions Joseph carousel design ${i + 1}`} eager={i < 2} />
+              <SlideCard
+                key={src}
+                src={src}
+                alt={`Build Kingdom Millions Joseph carousel design ${i + 1}`}
+                eager={i < 2}
+              />
             ))}
-            <a
+            <EndCard
+              title="See it on Instagram"
+              cta="Open post"
               href="https://www.instagram.com/p/DhNS8y6gPxe/"
-              target="_blank"
-              rel="noreferrer"
-              draggable={false}
-              className="glass flex w-[62vw] max-w-[280px] shrink-0 flex-col items-start justify-end rounded-[24px] p-6 sm:w-[260px]"
-            >
-              <span className="font-display text-3xl uppercase leading-tight text-char">
-                See it on Instagram
-              </span>
-              <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-char px-5 py-2.5 text-sm font-bold text-paper">
-                Open post →
-              </span>
-            </a>
+            />
           </RowShell>
 
-          <RowShell chip="Designs" title="Graphic Design" line="Flyers and visuals designed to be saved.">
-            <figure className="glass-soft w-[72vw] max-w-[340px] shrink-0 rounded-[24px] p-2.5 sm:w-[320px]">
+          <RowShell chip="Designs" title="Graphic design" line="Flyers and visuals designed to be saved.">
+            <figure className="card card-hover w-[70vw] max-w-[320px] shrink-0 rounded-2xl p-2 sm:w-[300px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/works/workflow-2027.jpg"
@@ -344,37 +343,27 @@ export function Works() {
                 width={1080}
                 height={1350}
                 decoding="async"
-                className="block aspect-[4/5] w-full select-none rounded-[16px] bg-cream object-contain"
+                className="block aspect-[4/5] w-full select-none rounded-[10px] bg-zinc-900 object-contain"
               />
-              <figcaption className="px-2 pb-1 pt-3">
-                <span className="font-display block text-lg uppercase leading-tight text-char">
+              <figcaption className="px-2 pb-1.5 pt-3.5">
+                <span className="block text-[15px] font-semibold tracking-[-0.01em] text-zinc-50">
                   The 2027 Workflow Flyer
                 </span>
-                <span className="mt-1 block text-sm leading-snug text-smoke">
+                <span className="mt-1 block text-sm leading-snug text-zinc-500">
                   A LinkedIn flyer built for saves and shares.
                 </span>
               </figcaption>
             </figure>
-            <a
-              href={`${WA}/2349032811254?text=${encodeURIComponent("Hi Dev, I need graphic or carousel design for my brand.")}`}
-              target="_blank"
-              rel="noreferrer"
-              draggable={false}
-              className="glass flex w-[72vw] max-w-[340px] shrink-0 flex-col items-start justify-end rounded-[24px] p-6 sm:w-[320px]"
-            >
-              <span className="font-display text-3xl uppercase leading-tight text-char">
-                Your brand here next
-              </span>
-              <span className="mt-2 text-sm font-medium text-smoke">
-                Carousels, flyers, covers. Premium or nothing.
-              </span>
-              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-flame px-5 py-2.5 text-sm font-bold text-white">
-                Start design →
-              </span>
-            </a>
+            <EndCard
+              title="Your brand here next"
+              line="Carousels, flyers, covers. Premium or nothing."
+              cta="Start design"
+              href={waMsg("Hi Dev, I need graphic or carousel design for my brand.")}
+              widthClass="w-[70vw] max-w-[320px] sm:w-[300px]"
+            />
           </RowShell>
 
-          <RowShell chip="9:16 Video" title="Reels and Short-Form" line="Hooks in 3 seconds. Retention to the last frame." tone="cream">
+          <RowShell chip="9:16 video" title="Reels and short-form" line="Hooks in 3 seconds. Retention to the last frame.">
             <ReelCard
               src="/works/gods-generals.mp4"
               poster="/works/gods-generals-poster.jpg"
@@ -397,7 +386,7 @@ export function Works() {
             />
           </RowShell>
 
-                    <RowShell chip="Square Video" title="Square Motion" line="Built for the feed. Impossible to ignore." tone="dark">
+          <RowShell chip="Square video" title="Square motion" line="Built for the feed. Impossible to ignore.">
             <ReelCard
               src="/works/red-edit.mp4"
               poster="/works/red-edit-poster.jpg"
@@ -405,59 +394,41 @@ export function Works() {
               line="Red on black type that demands the next second."
               square
             />
-            <a
-              href={`${WA}/2349032811254?text=${encodeURIComponent("Hi Dev, I need square video editing for my feed.")}`}
-              target="_blank"
-              rel="noreferrer"
-              draggable={false}
-              className="glass-dark flex w-[72vw] max-w-[340px] shrink-0 flex-col items-start justify-end rounded-[24px] p-6 sm:w-[320px]"
-            >
-              <span className="font-display text-3xl uppercase leading-tight text-paper">
-                Your feed, louder
-              </span>
-              <span className="mt-2 text-sm font-medium text-paper/65">
-                Square edits that stop thumbs mid-scroll.
-              </span>
-              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-flame px-5 py-2.5 text-sm font-bold text-white">
-                Start square →
-              </span>
-            </a>
+            <EndCard
+              title="Your feed, louder"
+              line="Square edits that stop thumbs mid-scroll."
+              cta="Start square"
+              href={waMsg("Hi Dev, I need square video editing for my feed.")}
+              widthClass="w-[70vw] max-w-[320px] sm:w-[300px]"
+            />
           </RowShell>
 
-          <RowShell chip="16:9 Video" title="Widescreen Motion" line="Wide-format idents and motion for screens.">
-            <div className="glass-soft w-[92vw] max-w-[760px] shrink-0 rounded-[24px] p-2.5 sm:w-[720px]">
+          <RowShell chip="16:9 video" title="Widescreen motion" line="Wide-format idents and motion for screens.">
+            <div className="card card-hover w-[88vw] max-w-[720px] shrink-0 rounded-2xl p-2 sm:w-[680px]">
               <AutoVideo
                 src="/works/aimcrea8-ident-16x9.mp4"
                 poster="/works/aimcrea8-ident-16x9-poster.jpg"
                 label="AIMCREA8 widescreen motion ident"
                 ratioClass="aspect-video"
               />
-              <div className="px-2 pb-1 pt-3">
-                <h4 className="font-display text-lg uppercase leading-tight text-char">
+              <div className="px-2 pb-1.5 pt-3.5">
+                <h4 className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-50">
                   AIMCREA8 Widescreen Ident
                 </h4>
-                <p className="mt-1 text-sm leading-snug text-smoke">
+                <p className="mt-1 text-sm leading-snug text-zinc-500">
                   The studio ident in full 16:9. Designed entrances, seamless loop.
                 </p>
               </div>
             </div>
-            <a
-              href={`${WA}/2349032811254?text=${encodeURIComponent("Hi Dev, I need video editing or motion design.")}`}
-              target="_blank"
-              rel="noreferrer"
-              draggable={false}
-              className="glass flex w-[72vw] max-w-[340px] shrink-0 flex-col items-start justify-end rounded-[24px] p-6 sm:w-[320px]"
-            >
-              <span className="font-display text-3xl uppercase leading-tight text-char">
-                Need motion like this?
-              </span>
-              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-flame px-5 py-2.5 text-sm font-bold text-white">
-                Start video →
-              </span>
-            </a>
+            <EndCard
+              title="Need motion like this?"
+              cta="Start video"
+              href={waMsg("Hi Dev, I need video editing or motion design.")}
+              widthClass="w-[70vw] max-w-[320px] sm:w-[300px]"
+            />
           </RowShell>
 
-          <RowShell chip="Websites" title="Websites That Book" line="Live sites. Tap any card to visit.">
+          <RowShell chip="Websites" title="Websites that book" line="Live sites. Tap any card to visit.">
             <BrowserCard
               src="/works/site-christone.jpg"
               alt="Christone website homepage"
@@ -492,6 +463,7 @@ export function Works() {
               line="A live news media home, built for readers."
               href="https://sirtimosamedia.com"
               domain="sirtimosamedia.com"
+              eager
             />
             <BrowserCard
               src="/works/site-sirtimsfoundation.jpg"
@@ -500,6 +472,7 @@ export function Works() {
               line="Empowering lives, inspiring hope."
               href="https://sirtimsfoundation.com"
               domain="sirtimsfoundation.com"
+              eager
             />
             <BrowserCard
               src="/works/austin-fust.jpg"
@@ -508,14 +481,7 @@ export function Works() {
               line="Profile views in. Booked showings out."
               href="https://austin-fust.vercel.app/"
               domain="austin-fust.vercel.app"
-            />
-            <BrowserCard
-              src="/images/bg-hero.jpg"
-              alt="This portfolio, illustrated hero artwork"
-              title="This Portfolio"
-              line="Animated, fast, and built to convert. You are here."
-              href="#top"
-              domain="dev-portfolio"
+              eager
             />
           </RowShell>
         </div>

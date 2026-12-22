@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useState } from "react";
 import {
   siNextdotjs,
   siReact,
@@ -17,7 +17,7 @@ import {
   siWhatsapp,
   type SimpleIcon,
 } from "simple-icons";
-import { SectionHeading, Reveal, ParallaxBg } from "./chrome";
+import { SectionHeading, Reveal } from "./chrome";
 
 interface Tool {
   name: string;
@@ -25,9 +25,10 @@ interface Tool {
   mono?: { letters: string; bg: string; fg: string };
 }
 
-const CATEGORIES: Array<{ title: string; tools: Tool[] }> = [
+const CATEGORIES: Array<{ title: string; grid: string; tools: Tool[] }> = [
   {
     title: "Web Development",
+    grid: "grid-cols-3 sm:grid-cols-4 lg:grid-cols-8",
     tools: [
       { name: "Next.js", icon: siNextdotjs },
       { name: "React", icon: siReact },
@@ -41,6 +42,7 @@ const CATEGORIES: Array<{ title: string; tools: Tool[] }> = [
   },
   {
     title: "Design",
+    grid: "grid-cols-2 sm:grid-cols-4",
     tools: [
       { name: "Canva", mono: { letters: "Ca", bg: "#7D2AE8", fg: "#FFFFFF" } },
       { name: "Figma", icon: siFigma },
@@ -50,6 +52,7 @@ const CATEGORIES: Array<{ title: string; tools: Tool[] }> = [
   },
   {
     title: "Video and Motion",
+    grid: "grid-cols-2 sm:grid-cols-4",
     tools: [
       { name: "Premiere Pro", mono: { letters: "Pr", bg: "#00005B", fg: "#9999FF" } },
       { name: "After Effects", mono: { letters: "Ae", bg: "#00005B", fg: "#9999FF" } },
@@ -59,6 +62,7 @@ const CATEGORIES: Array<{ title: string; tools: Tool[] }> = [
   },
   {
     title: "Social and Content",
+    grid: "grid-cols-3 sm:grid-cols-5",
     tools: [
       { name: "Instagram", icon: siInstagram },
       { name: "X", icon: siX },
@@ -69,54 +73,46 @@ const CATEGORIES: Array<{ title: string; tools: Tool[] }> = [
   },
 ];
 
-function ToolChip({ tool, index }: { tool: Tool; index: number }) {
-  const reduce = useReducedMotion();
+function ToolTile({ tool }: { tool: Tool }) {
+  const [hover, setHover] = useState(false);
   return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.55, delay: (index % 8) * 0.05, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={reduce ? undefined : { y: -6 }}
-      className="glass group flex w-[104px] shrink-0 flex-col items-center gap-3 rounded-[20px] px-3 pb-4 pt-5 text-center sm:w-[118px]"
+    <div
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      className="card card-hover flex flex-col items-center gap-3 rounded-2xl px-3 py-5 text-center"
     >
       {tool.icon ? (
         <svg
           role="img"
           aria-label={`${tool.name} logo`}
           viewBox="0 0 24 24"
-          className="h-9 w-9 text-char transition-colors duration-300"
-          style={{ ["--brand" as string]: `#${tool.icon.hex}` }}
-          onMouseEnter={(e) => {
-            (e.currentTarget as SVGSVGElement).style.color = `#${tool.icon!.hex}`;
-          }}
-          onMouseLeave={(e) => {
-            (e.currentTarget as SVGSVGElement).style.color = "";
-          }}
+          className="h-7 w-7 transition-colors duration-300"
+          style={{ color: hover ? `#${tool.icon.hex}` : "#a1a1aa" }}
         >
           <path d={tool.icon.path} fill="currentColor" />
         </svg>
       ) : (
         <span
           aria-hidden
-          className="flex h-9 w-9 items-center justify-center rounded-[10px] text-[15px] font-bold tracking-tight transition-transform duration-300 group-hover:scale-110"
-          style={{ background: tool.mono!.bg, color: tool.mono!.fg }}
+          className="flex h-7 w-7 items-center justify-center rounded-[7px] text-[13px] font-bold tracking-tight transition-all duration-300"
+          style={
+            hover
+              ? { background: tool.mono!.bg, color: tool.mono!.fg }
+              : { background: "rgba(255,255,255,0.07)", color: "#a1a1aa" }
+          }
         >
           {tool.mono!.letters}
         </span>
       )}
-      <span className="text-[13px] font-semibold leading-tight text-char">
-        {tool.name}
-      </span>
-    </motion.div>
+      <span className="text-[13px] font-medium leading-tight text-zinc-300">{tool.name}</span>
+    </div>
   );
 }
 
 export function Tools() {
   return (
-    <section id="tools" className="relative overflow-hidden">
-      <ParallaxBg src="/images/bg-tools.jpg" />
-      <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
+    <section id="tools" className="relative border-y border-white/[0.08] bg-white/[0.015]">
+      <div className="mx-auto max-w-[1200px] px-5 py-24 sm:px-8 sm:py-32">
         <SectionHeading
           eyebrow="Tools"
           title={
@@ -124,20 +120,23 @@ export function Tools() {
               Tools of <span className="text-flame">the trade</span>
             </>
           }
+          sub="The stack behind every site, carousel, and edit."
         />
         <div className="space-y-12">
           {CATEGORIES.map((cat, ci) => (
             <div key={cat.title}>
-              <Reveal delay={ci * 0.05}>
-                <h3 className="mb-5 text-xs font-bold uppercase tracking-[0.3em] text-smoke">
+              <Reveal delay={ci * 0.04}>
+                <h3 className="mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">
                   {cat.title}
                 </h3>
               </Reveal>
-              <div className="snap-row -mx-5 flex gap-3 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:flex-wrap sm:gap-4 sm:overflow-visible sm:px-8">
-                {cat.tools.map((tool, i) => (
-                  <ToolChip key={tool.name} tool={tool} index={i} />
-                ))}
-              </div>
+              <Reveal delay={ci * 0.04 + 0.05}>
+                <div className={`grid gap-3 sm:gap-4 ${cat.grid}`}>
+                  {cat.tools.map((tool) => (
+                    <ToolTile key={tool.name} tool={tool} />
+                  ))}
+                </div>
+              </Reveal>
             </div>
           ))}
         </div>

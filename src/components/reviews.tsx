@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ParallaxBg, Reveal } from "./chrome";
+import { Reveal, EASE } from "./chrome";
 import { REVIEWS, type Review } from "@/data/reviews";
 
 function Stars() {
   return (
     <span className="flex gap-1" role="img" aria-label="Rated 5 out of 5 stars">
       {Array.from({ length: 5 }).map((_, i) => (
-        <svg key={i} width="20" height="20" viewBox="0 0 24 24" fill="#f97316" aria-hidden>
+        <svg key={i} width="16" height="16" viewBox="0 0 24 24" fill="#f97316" aria-hidden>
           <path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.1 6.47L12 17.45l-5.8 3.05 1.1-6.47L2.6 9.45l6.5-.95L12 2.6z" />
         </svg>
       ))}
@@ -19,18 +19,16 @@ function Stars() {
 
 function ReviewCard({ review }: { review: Review }) {
   return (
-    <div className="glass-dark flex h-full flex-col justify-between rounded-[28px] p-7">
+    <div className="card card-solid flex h-full flex-col justify-between rounded-2xl p-7">
       <div>
         <Stars />
-        <p className="mt-4 text-lg font-semibold leading-snug text-paper">
+        <p className="mt-5 text-[17px] font-medium leading-relaxed tracking-[-0.01em] text-zinc-100">
           &ldquo;{review.quote}&rdquo;
         </p>
       </div>
-      <p className="mt-6 leading-tight">
-        <span className="font-hand block text-[26px] leading-none text-flame">
-          {review.name}
-        </span>
-        <span className="mt-0.5 block text-sm font-medium text-paper/55">{review.role}</span>
+      <p className="mt-7 leading-tight">
+        <span className="block text-[15px] font-semibold text-zinc-50">{review.name}</span>
+        <span className="mt-1 block text-sm text-zinc-500">{review.role}</span>
       </p>
     </div>
   );
@@ -40,22 +38,14 @@ function ReviewCard({ review }: { review: Review }) {
 function DesktopRow() {
   const row = [...REVIEWS, ...REVIEWS];
   return (
-    <div className="relative hidden overflow-hidden md:block" aria-label="Client reviews">
-      <div className="animate-marquee-rev flex w-max gap-5 pr-5 hover:[animation-play-state:paused]">
+    <div className="fade-x relative hidden overflow-hidden md:block" aria-label="Client reviews">
+      <div className="animate-marquee-slow flex w-max gap-5 pr-5 hover:[animation-play-state:paused]">
         {row.map((review, i) => (
-          <div key={`${review.name}-${i}`} className="h-[248px] w-[360px] shrink-0">
+          <div key={`${review.name}-${i}`} className="h-[232px] w-[360px] shrink-0">
             <ReviewCard review={review} />
           </div>
         ))}
       </div>
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#100e0c] to-transparent"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#100e0c] to-transparent"
-      />
     </div>
   );
 }
@@ -89,9 +79,9 @@ function MobileDeck() {
   const behind = [1, 2].map((offset) => REVIEWS[(index + offset) % REVIEWS.length]);
 
   return (
-    <div className="md:hidden">
+    <div className="md:hidden" data-reviews-deck data-active-index={index}>
       <div
-        className="relative mx-auto h-[272px] w-[min(86vw,340px)]"
+        className="relative mx-auto h-[264px] w-[min(86vw,340px)]"
         style={{ perspective: 1100 }}
         onPointerDown={pause}
         onPointerUp={resumeSoon}
@@ -124,7 +114,7 @@ function MobileDeck() {
                 ? { opacity: 0 }
                 : { rotateY: 72, x: -64, opacity: 0, transition: { duration: 0.42, ease: [0.55, 0, 0.85, 0.36] } }
             }
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.55, ease: EASE }}
             drag="x"
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.55}
@@ -138,12 +128,12 @@ function MobileDeck() {
           </motion.div>
         </AnimatePresence>
       </div>
-      <div className="mt-7 flex items-center justify-center gap-2" aria-hidden>
+      <div className="mt-8 flex items-center justify-center gap-2" aria-hidden>
         {REVIEWS.map((review, i) => (
           <span
             key={review.name}
-            className={`h-2 rounded-full transition-all duration-400 ${
-              i === index ? "w-7 bg-flame" : "w-2 bg-white/25"
+            className={`h-1.5 rounded-full transition-all duration-500 ${
+              i === index ? "w-6 bg-flame" : "w-1.5 bg-white/20"
             }`}
           />
         ))}
@@ -154,21 +144,24 @@ function MobileDeck() {
 
 export function Reviews() {
   return (
-    <section id="reviews" className="relative overflow-hidden bg-[#100e0c] text-paper">
-      <ParallaxBg
-        src="/images/bg-hero-dark.jpg"
-        overlay="bg-gradient-to-b from-black/78 via-black/62 to-black/85"
+    <section id="reviews" className="relative overflow-hidden">
+      <div
+        aria-hidden
+        className="absolute left-1/2 top-[-240px] h-[420px] w-[760px] -translate-x-1/2 rounded-full bg-flame/[0.07] blur-[140px]"
       />
-      <div className="relative mx-auto max-w-7xl py-20 sm:py-28">
+      <div className="relative mx-auto max-w-[1200px] py-24 sm:py-32">
         <Reveal className="px-5 text-center sm:px-8">
-          <h2 className="font-display text-5xl uppercase leading-none text-paper sm:text-7xl">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-flame">
             Reviews
+          </p>
+          <h2 className="mt-4 text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-zinc-50 sm:text-5xl">
+            Clients who came back for more
           </h2>
-          <p className="mx-auto mt-4 max-w-md text-base font-medium text-paper/65">
-            Five stars. Real results. Clients who came back for more.
+          <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-zinc-400 sm:text-lg">
+            Five stars. Real results.
           </p>
         </Reveal>
-        <div className="mt-12">
+        <div className="mt-14">
           <DesktopRow />
           <MobileDeck />
         </div>
