@@ -46,13 +46,13 @@ export function Hero() {
         eager
       />
       <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-center px-5 pb-14 pt-32 text-center sm:px-8 sm:pt-36">
-        <h1 className="font-display text-[11.6vw] uppercase leading-[0.96] tracking-[0.005em] text-paper min-[560px]:text-[64px] sm:text-7xl lg:text-8xl xl:text-[7.75rem]">
-          <KineticLine delay={1.2}>Sites. Designs.</KineticLine>
-          <KineticLine delay={1.32}>Videos that turn</KineticLine>
-          <KineticLine delay={1.44}>
-            <Mark>scrollers</Mark> into
+        <h1 className="font-display text-[10vw] uppercase leading-[0.98] tracking-[0.005em] text-paper min-[560px]:text-[56px] sm:text-[64px] md:text-7xl lg:text-8xl xl:text-[7.75rem]">
+          <KineticLine delay={1.2}>Sites. Designs. Videos</KineticLine>
+          <KineticLine delay={1.34}>
+            that turn <Mark>scrollers</Mark>
           </KineticLine>
-          <KineticLine delay={1.56}>
+          <KineticLine delay={1.48}>
+            into{" "}
             <span className="text-flame underline decoration-flame/40 decoration-[0.07em] underline-offset-[0.14em]">
               clients.
             </span>
@@ -63,10 +63,10 @@ export function Hero() {
           initial={reduce ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 1.78, ease: EASE }}
-          className="mt-6 max-w-xl text-base leading-relaxed text-paper/75 sm:text-lg"
+          className="mt-6 max-w-xl text-[15px] leading-relaxed text-paper/75 sm:text-lg"
         >
-          Booking websites, carousels, and short-form video for brands that want
-          clients, not just views.
+          Booking websites, carousels, and video
+          <br className="sm:hidden" /> for brands that want clients, not views.
         </motion.p>
         <motion.p
           initial={reduce ? false : { opacity: 0, rotate: -4, y: 10 }}
@@ -101,14 +101,14 @@ export function Hero() {
         transition={{ duration: 0.8, delay: 2.15 }}
         className="glass-dark relative border-x-0 border-b-0"
       >
-        <div className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-2 overflow-hidden whitespace-nowrap py-4 pl-3 pr-[88px] sm:px-8 sm:justify-center sm:gap-x-10 sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-1.5 overflow-hidden whitespace-nowrap px-4 py-4 sm:justify-center sm:gap-x-6 sm:px-8 lg:gap-x-10">
           <span className="hidden text-[11px] font-bold uppercase tracking-[0.3em] text-paper/50 lg:inline">
             Brands I run daily
           </span>
           {["@aimcrea8", "@michaelgrowx", "@buildkingdommillions", "Faith Forex"].map((b) => (
             <span
               key={b}
-              className="font-display shrink-0 text-[9.5px] uppercase tracking-[0.01em] text-paper min-[420px]:text-[11px] sm:text-lg sm:tracking-wide"
+              className="font-display shrink-0 text-[8px] uppercase tracking-[0.01em] text-paper min-[420px]:text-[9.5px] sm:text-[13px] sm:tracking-wide lg:text-base xl:text-lg"
             >
               {b}
             </span>
