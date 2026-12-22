@@ -19,18 +19,18 @@ function Stars() {
 
 function ReviewCard({ review }: { review: Review }) {
   return (
-    <div className="glass flex h-full flex-col justify-between rounded-[28px] p-7">
+    <div className="glass-dark flex h-full flex-col justify-between rounded-[28px] p-7">
       <div>
         <Stars />
-        <p className="mt-4 text-lg font-semibold leading-snug text-char">
+        <p className="mt-4 text-lg font-semibold leading-snug text-paper">
           &ldquo;{review.quote}&rdquo;
         </p>
       </div>
       <p className="mt-6 leading-tight">
-        <span className="font-display block text-base uppercase tracking-wide text-char">
+        <span className="font-hand block text-[26px] leading-none text-flame">
           {review.name}
         </span>
-        <span className="mt-0.5 block text-sm font-medium text-smoke">{review.role}</span>
+        <span className="mt-0.5 block text-sm font-medium text-paper/55">{review.role}</span>
       </p>
     </div>
   );
@@ -50,11 +50,11 @@ function DesktopRow() {
       </div>
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-paper to-transparent"
+        className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#100e0c] to-transparent"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-paper to-transparent"
+        className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#100e0c] to-transparent"
       />
     </div>
   );
@@ -143,7 +143,7 @@ function MobileDeck() {
           <span
             key={review.name}
             className={`h-2 rounded-full transition-all duration-400 ${
-              i === index ? "w-7 bg-flame" : "w-2 bg-char/20"
+              i === index ? "w-7 bg-flame" : "w-2 bg-white/25"
             }`}
           />
         ))}
@@ -154,17 +154,17 @@ function MobileDeck() {
 
 export function Reviews() {
   return (
-    <section id="reviews" className="relative overflow-hidden">
+    <section id="reviews" className="relative overflow-hidden bg-[#100e0c] text-paper">
       <ParallaxBg
-        src="/images/about-illustration.jpg"
-        overlay="bg-gradient-to-b from-paper/94 via-paper/86 to-paper/95"
+        src="/images/bg-hero-dark.jpg"
+        overlay="bg-gradient-to-b from-black/78 via-black/62 to-black/85"
       />
       <div className="relative mx-auto max-w-7xl py-20 sm:py-28">
         <Reveal className="px-5 text-center sm:px-8">
-          <h2 className="font-display text-5xl uppercase leading-none text-char sm:text-7xl">
+          <h2 className="font-display text-5xl uppercase leading-none text-paper sm:text-7xl">
             Reviews
           </h2>
-          <p className="mx-auto mt-4 max-w-md text-base font-medium text-smoke">
+          <p className="mx-auto mt-4 max-w-md text-base font-medium text-paper/65">
             Five stars. Real results. Clients who came back for more.
           </p>
         </Reveal>

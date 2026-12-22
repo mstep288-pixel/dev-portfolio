@@ -12,6 +12,7 @@
   --color-ember: #ea580c;
   --font-display: var(--font-anton), sans-serif;
   --font-body: var(--font-montserrat), sans-serif;
+  --font-hand: var(--font-caveat), cursive;
 }
 
 html {
@@ -53,6 +54,13 @@ html {
 
 .font-display {
   font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+/* Handwritten accent voice, matching the carousel lettering */
+.font-hand {
+  font-family: var(--font-hand);
+  font-weight: 700;
   letter-spacing: 0.01em;
 }
 
@@ -239,6 +247,22 @@ select {
 .field:focus {
   border-color: #f97316;
   box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.14);
+}
+
+.field-dark {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #faf8f5;
+  color-scheme: dark;
+}
+
+.field-dark::placeholder {
+  color: rgba(250, 248, 245, 0.38);
+}
+
+.field-dark option {
+  background: #1c1b19;
+  color: #faf8f5;
 }
 
 /* Glassmorphism */

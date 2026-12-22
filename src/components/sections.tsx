@@ -422,11 +422,15 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" className="relative overflow-hidden">
-      <ParallaxBg src="/images/bg-contact.jpg" />
+    <section id="contact" className="relative overflow-hidden bg-[#0b0a09] text-paper">
+      <ParallaxBg
+        src="/images/bg-contact.jpg"
+        overlay="bg-gradient-to-b from-black/88 via-black/80 to-black/92"
+      />
       <div className="relative mx-auto grid max-w-7xl items-start gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-2 lg:gap-16">
         <div>
           <SectionHeading
+            dark
             eyebrow="Start a Project"
             title={
               <>
@@ -441,7 +445,7 @@ export function Contact() {
                 href={wa("Hi Dev, I want to start a project.")}
                 target="_blank"
                 rel="noreferrer"
-                className="glass flex items-center gap-4 rounded-[24px] p-5 transition hover:border-flame/60"
+                className="glass-dark flex items-center gap-4 rounded-[24px] p-5 transition hover:border-flame/60"
               >
                 <span className="arch-sm flex h-14 w-12 shrink-0 items-end justify-center bg-flame pb-2.5 text-white">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -449,22 +453,22 @@ export function Contact() {
                   </svg>
                 </span>
                 <span>
-                  <span className="block font-semibold text-char">WhatsApp, fastest reply</span>
-                  <span className="block text-sm text-smoke">+234 903 281 1254</span>
+                  <span className="block font-semibold text-paper">WhatsApp, fastest reply</span>
+                  <span className="block text-sm text-paper/60">+234 903 281 1254</span>
                 </span>
               </a>
               <a
                 href="mailto:aimdev.xyz@gmail.com"
-                className="glass flex items-center gap-4 rounded-[24px] p-5 transition hover:border-flame/60"
+                className="glass-dark flex items-center gap-4 rounded-[24px] p-5 transition hover:border-flame/60"
               >
-                <span className="arch-sm flex h-14 w-12 shrink-0 items-end justify-center bg-cream pb-2.5 text-flame">
+                <span className="arch-sm flex h-14 w-12 shrink-0 items-end justify-center bg-white/10 pb-2.5 text-flame">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
                     <path d="M4 6h16v12H4zM4 7l8 6 8-6" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </span>
                 <span>
-                  <span className="block font-semibold text-char">Email</span>
-                  <span className="block text-sm text-smoke">aimdev.xyz@gmail.com</span>
+                  <span className="block font-semibold text-paper">Email</span>
+                  <span className="block text-sm text-paper/60">aimdev.xyz@gmail.com</span>
                 </span>
               </a>
               <div className="flex flex-wrap gap-3 pt-1">
@@ -479,7 +483,7 @@ export function Contact() {
                     href={l.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="glass rounded-full px-4 py-2 text-sm font-medium text-char/85 transition hover:text-flame"
+                    className="glass-dark rounded-full px-4 py-2 text-sm font-medium text-paper/85 transition hover:text-flame"
                   >
                     {l.label}
                   </a>
@@ -491,30 +495,30 @@ export function Contact() {
         <Reveal delay={0.1}>
           <form
             onSubmit={onSubmit}
-            className="glass rounded-[28px] px-6 pb-8 pt-8 sm:px-9"
+            className="glass-dark rounded-[28px] px-6 pb-8 pt-8 sm:px-9"
           >
-            <p className="font-display mb-7 text-center text-2xl uppercase text-char">
+            <p className="font-display mb-7 text-center text-2xl uppercase text-paper">
               Start here
             </p>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-smoke">
+                <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-paper/55">
                   Your name
                 </span>
-                <input name="name" required placeholder="Jane Smith" className="field" />
+                <input name="name" required placeholder="Jane Smith" className="field field-dark" />
               </label>
               <label className="block">
-                <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-smoke">
+                <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-paper/55">
                   Email
                 </span>
-                <input name="email" type="email" required placeholder="jane@brand.com" className="field" />
+                <input name="email" type="email" required placeholder="jane@brand.com" className="field field-dark" />
               </label>
             </div>
             <label className="mt-4 block">
-              <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-smoke">
+              <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-paper/55">
                 What do you need?
               </span>
-              <select name="service" className="field" defaultValue="Website Development">
+              <select name="service" className="field field-dark" defaultValue="Website Development">
                 <option>Website Development</option>
                 <option>Graphic and Carousel Design</option>
                 <option>Illustration and Book Design</option>
@@ -523,7 +527,7 @@ export function Contact() {
               </select>
             </label>
             <label className="mt-4 block">
-              <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-smoke">
+              <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-paper/55">
                 About the project
               </span>
               <textarea
@@ -531,7 +535,7 @@ export function Contact() {
                 required
                 rows={4}
                 placeholder="I run a clinic and need a booking website that turns views into appointments..."
-                className="field resize-none"
+                className="field field-dark resize-none"
               />
             </label>
             <button
@@ -547,7 +551,7 @@ export function Contact() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="mt-4 rounded-2xl border border-flame/50 bg-flame/10 px-4 py-3 text-sm text-char"
+                  className="mt-4 rounded-2xl border border-flame/50 bg-flame/10 px-4 py-3 text-sm text-paper"
                   role="status"
                 >
                   {state.message}
@@ -558,7 +562,7 @@ export function Contact() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="mt-4 rounded-2xl border border-flame/50 bg-flame/10 px-4 py-4 text-sm text-char"
+                  className="mt-4 rounded-2xl border border-flame/50 bg-flame/10 px-4 py-4 text-sm text-paper"
                   role="status"
                 >
                   <p>{state.message}</p>
@@ -573,7 +577,7 @@ export function Contact() {
                     </a>
                     <a
                       href={state.mailto}
-                      className="rounded-full border border-char/25 px-4 py-2 font-semibold text-char"
+                      className="rounded-full border border-white/30 px-4 py-2 font-semibold text-paper"
                     >
                       Send by email
                     </a>
@@ -585,7 +589,7 @@ export function Contact() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="mt-4 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-char"
+                  className="mt-4 rounded-2xl border border-red-400/60 bg-red-500/10 px-4 py-3 text-sm text-paper"
                   role="alert"
                 >
                   {state.message}

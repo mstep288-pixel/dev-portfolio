@@ -129,9 +129,8 @@ export function Tools() {
           {CATEGORIES.map((cat, ci) => (
             <div key={cat.title}>
               <Reveal delay={ci * 0.05}>
-                <h3 className="mb-5 flex items-center gap-4 text-xs font-bold uppercase tracking-[0.3em] text-smoke">
+                <h3 className="mb-5 text-xs font-bold uppercase tracking-[0.3em] text-smoke">
                   {cat.title}
-                  <span className="h-px flex-1 bg-line" />
                 </h3>
               </Reveal>
               <div className="snap-row -mx-5 flex gap-3 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:flex-wrap sm:gap-4 sm:overflow-visible sm:px-8">

@@ -298,8 +298,7 @@ export function SectionHeading({
   return (
     <div className="mb-12 sm:mb-16">
       <Reveal>
-        <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.35em] text-flame">
-          <span className="h-[2px] w-10 bg-flame" />
+        <p className="font-hand text-[26px] leading-none text-flame sm:text-3xl">
           <ScrambleLabel text={eyebrow} />
         </p>
       </Reveal>
@@ -341,10 +340,12 @@ export function ParallaxBg({
   src,
   overlay = "bg-gradient-to-b from-paper/80 via-paper/55 to-paper/85",
   className = "",
+  eager = false,
 }: {
   src: string;
   overlay?: string;
   className?: string;
+  eager?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
@@ -377,7 +378,8 @@ export function ParallaxBg({
       <img
         src={src}
         alt=""
-        loading="lazy"
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : undefined}
         className="h-[118%] w-full object-cover"
       />
       <div className={`absolute inset-0 ${overlay}`} />
@@ -406,8 +408,8 @@ export function Header() {
           <img
             src="/images/logo-mark.png"
             alt="AIMCREA8 logo"
-            className={`rounded-2xl object-cover transition-all duration-500 ${
-              scrolled ? "h-9 w-9" : "h-11 w-11"
+            className={`shrink-0 rounded-[3px] object-cover shadow-[0_0_0_1px_rgba(28,27,25,0.14)] transition-all duration-500 ${
+              scrolled ? "h-[9px] w-[9px]" : "h-[11px] w-[11px]"
             }`}
           />
           <span className="leading-none">
