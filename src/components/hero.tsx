@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -10,47 +10,37 @@ gsap.registerPlugin(ScrollTrigger);
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-function KineticLine({ text, delay, className = "" }: { text: string; delay: number; className?: string }) {
+function KineticLine({ children, delay }: { children: ReactNode; delay: number }) {
   const reduce = useReducedMotion();
   return (
-    <span className="block overflow-hidden pb-[0.08em]">
+    <span className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
       <motion.span
-        className={`block ${className}`}
+        className="block"
         initial={reduce ? false : { y: "110%" }}
         animate={{ y: 0 }}
         transition={{ duration: 0.95, delay, ease: EASE }}
       >
-        {text}
+        {children}
       </motion.span>
     </span>
   );
 }
 
-export function Hero() {
-  const portraitRef = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+/** Orange marker highlight behind a key word. */
+function Mark({ children }: { children: ReactNode }) {
+  return (
+    <span className="relative inline-block whitespace-nowrap px-[0.14em]">
+      <span
+        aria-hidden
+        className="absolute inset-x-0 bottom-[0.04em] top-[0.14em] -rotate-1 rounded-[0.14em] bg-flame"
+      />
+      <span className="relative text-white">{children}</span>
+    </span>
+  );
+}
 
-  useEffect(() => {
-    if (reduce || !portraitRef.current) return;
-    const tween = gsap.fromTo(
-      portraitRef.current,
-      { y: 60 },
-      {
-        y: -30,
-        ease: "none",
-        scrollTrigger: {
-          trigger: portraitRef.current,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: true,
-        },
-      },
-    );
-    return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-    };
-  }, [reduce]);
+export function Hero() {
+  const reduce = useReducedMotion();
 
   return (
     <section id="top" className="relative flex min-h-[100svh] flex-col overflow-hidden">
@@ -58,37 +48,24 @@ export function Hero() {
         src="/images/bg-hero.jpg"
         overlay="bg-gradient-to-b from-paper/75 via-paper/35 to-paper/90"
       />
-      <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col items-center px-5 pt-28 text-center sm:px-8 sm:pt-36">
-        <motion.p
-          initial={reduce ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 1.15, ease: EASE }}
-          className="glass flex items-center gap-2.5 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-char"
-        >
-          <span className="animate-pulse-dot h-2.5 w-2.5 rounded-full bg-flame" aria-hidden />
-          Available for new projects
-          <span className="hidden text-smoke sm:inline">· Lagos to the world</span>
-        </motion.p>
-
-        <motion.p
-          initial={reduce ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 1.28, ease: EASE }}
-          className="mt-7 text-base font-semibold text-char/80 sm:text-lg"
-        >
-          Hello, I am <span className="text-flame">Dev</span>. I build brands people cannot scroll past.
-        </motion.p>
-
-        <h1 className="font-display mt-4 text-[12vw] uppercase leading-[0.95] text-char sm:text-6xl lg:text-7xl xl:text-8xl">
-          <KineticLine text="Sites. Designs." delay={1.35} />
-          <KineticLine text="Videos that turn" delay={1.47} />
-          <KineticLine text="scrollers into clients." delay={1.59} className="text-flame" />
+      <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-center px-5 pb-14 pt-32 text-center sm:px-8 sm:pt-36">
+        <h1 className="font-display text-[11.6vw] uppercase leading-[0.96] tracking-[0.005em] text-char min-[560px]:text-[64px] sm:text-7xl lg:text-8xl xl:text-[7.75rem]">
+          <KineticLine delay={1.2}>Sites. Designs.</KineticLine>
+          <KineticLine delay={1.32}>Videos that turn</KineticLine>
+          <KineticLine delay={1.44}>
+            <Mark>scrollers</Mark> into
+          </KineticLine>
+          <KineticLine delay={1.56}>
+            <span className="text-flame underline decoration-flame/40 decoration-[0.07em] underline-offset-[0.14em]">
+              clients.
+            </span>
+          </KineticLine>
         </h1>
 
         <motion.p
           initial={reduce ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 1.85, ease: EASE }}
+          transition={{ duration: 0.7, delay: 1.78, ease: EASE }}
           className="mt-6 max-w-xl text-base leading-relaxed text-char/75 sm:text-lg"
         >
           Booking websites, carousels, and short-form video for brands that want
@@ -98,7 +75,7 @@ export function Hero() {
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 2, ease: EASE }}
+          transition={{ duration: 0.7, delay: 1.9, ease: EASE }}
           className="mt-8 flex flex-wrap items-center justify-center gap-3"
         >
           <Magnetic>
@@ -124,50 +101,23 @@ export function Hero() {
           </Magnetic>
         </motion.div>
 
-        <div ref={portraitRef} className="relative mt-10 w-[min(74vw,340px)] sm:mt-12 sm:w-[380px]">
-          <div
-            aria-hidden
-            className="arch absolute -inset-x-6 -top-10 bottom-0 border-2 border-flame/50 bg-gradient-to-b from-flame/25 via-flame/10 to-transparent"
-          />
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 80 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.05, delay: 2.1, ease: EASE }}
-            className="relative"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/dev-portrait.jpg"
-              alt="Michael Akinbodewa, called Dev, website developer and designer"
-              className="block aspect-square w-full rounded-[28px] object-contain shadow-[0_40px_80px_-40px_rgba(28,27,25,0.65)]"
-            />
-            <div className="glass absolute -bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full py-2 pl-3 pr-5">
-              <span className="font-display flex h-8 w-8 items-center justify-center rounded-full bg-flame text-sm text-white">
-                D
-              </span>
-              <span className="text-left leading-tight">
-                <span className="block text-sm font-bold text-char">Michael Akinbodewa</span>
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-smoke">
-                  Web · Design · Video · Social
-                </span>
-              </span>
-            </div>
-          </motion.div>
-        </div>
       </div>
 
       <motion.div
         initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 2.5 }}
-        className="glass relative mt-16 border-x-0 border-b-0"
+        transition={{ duration: 0.8, delay: 2.15 }}
+        className="glass relative border-x-0 border-b-0"
       >
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-5 py-4 text-center sm:px-8">
-          <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-smoke">
+        <div className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-2 overflow-hidden whitespace-nowrap py-4 pl-3 pr-[88px] sm:px-8 sm:justify-center sm:gap-x-10 sm:px-8">
+          <span className="hidden text-[11px] font-bold uppercase tracking-[0.3em] text-smoke lg:inline">
             Brands I run daily
           </span>
           {["@aimcrea8", "@michaelgrowx", "@buildkingdommillions", "Faith Forex"].map((b) => (
-            <span key={b} className="font-display text-base uppercase tracking-wide text-char sm:text-lg">
+            <span
+              key={b}
+              className="font-display shrink-0 text-[9.5px] uppercase tracking-[0.01em] text-char min-[420px]:text-[11px] sm:text-lg sm:tracking-wide"
+            >
               {b}
             </span>
           ))}

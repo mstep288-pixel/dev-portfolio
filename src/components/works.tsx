@@ -3,7 +3,6 @@
 import {
   useEffect,
   useRef,
-  useState,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
@@ -23,24 +22,6 @@ function useDragScroll() {
     startScroll: 0,
     moved: false,
   });
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const onScroll = () => {
-      const max = el.scrollWidth - el.clientWidth;
-      setProgress(max > 0 ? el.scrollLeft / max : 0);
-    };
-    onScroll();
-    el.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      el.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
-
   const handlers = {
     onPointerDown: (e: ReactPointerEvent) => {
       if (e.pointerType !== "mouse") return;
@@ -70,100 +51,80 @@ function useDragScroll() {
     },
   };
 
-  const nudge = (dir: 1 | -1) => {
-    const el = ref.current;
-    if (!el) return;
-    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
-  };
-
-  return { ref, handlers, progress, nudge };
+  return { ref, handlers };
 }
 
 function RowShell({
   chip,
   title,
   line,
+  tone = "plain",
   children,
 }: {
   chip: string;
   title: string;
   line: string;
+  tone?: "plain" | "cream" | "dark";
   children: ReactNode;
 }) {
-  const { ref, handlers, progress, nudge } = useDragScroll();
+  const { ref, handlers } = useDragScroll();
+  const dark = tone === "dark";
+  const panel =
+    tone === "dark"
+      ? "bg-char py-10 sm:py-12"
+      : tone === "cream"
+        ? "bg-cream/70 py-10 sm:py-12"
+        : "";
   return (
-    <div className="relative">
+    <div className={`relative ${panel}`}>
       <Reveal>
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3 px-5 sm:px-8">
-          <div>
-            <span className="glass inline-block rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.24em] text-flame">
-              {chip}
-            </span>
-            <h3 className="font-display mt-3 text-3xl uppercase leading-none text-char sm:text-4xl">
-              {title}
-            </h3>
-            <p className="mt-1.5 text-sm font-medium text-smoke">{line}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="mr-1 hidden text-xs font-semibold uppercase tracking-[0.2em] text-smoke sm:inline">
-              Scroll
-            </span>
-            <button
-              onClick={() => nudge(-1)}
-              aria-label={`Scroll ${title} back`}
-              className="glass flex h-11 w-11 items-center justify-center rounded-full text-char transition hover:text-flame"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-                <path d="M19 12H5m6-6-6 6 6 6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-            <button
-              onClick={() => nudge(1)}
-              aria-label={`Scroll ${title} forward`}
-              className="glass flex h-11 w-11 items-center justify-center rounded-full text-char transition hover:text-flame"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-                <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          </div>
+        <div className="mb-5 px-5 sm:px-8">
+          <span
+            className={`inline-block rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.24em] ${
+              dark ? "glass-dark text-flame" : "glass text-flame"
+            }`}
+          >
+            {chip}
+          </span>
+          <h3
+            className={`font-display mt-3 text-3xl uppercase leading-none sm:text-4xl ${
+              dark ? "text-paper" : "text-char"
+            }`}
+          >
+            {title}
+          </h3>
+          <p className={`mt-1.5 text-sm font-medium ${dark ? "text-paper/65" : "text-smoke"}`}>
+            {line}
+          </p>
         </div>
       </Reveal>
       <div
         ref={ref}
         {...handlers}
-        className="snap-row flex cursor-grab gap-4 overflow-x-auto px-5 pb-2 active:cursor-grabbing sm:gap-5 sm:px-8"
+        className="snap-row no-scrollbar flex cursor-grab gap-4 overflow-x-auto px-5 pb-2 active:cursor-grabbing sm:gap-5 sm:px-8"
       >
         {children}
         <div aria-hidden className="w-1 shrink-0" />
-      </div>
-      <div className="mx-5 mt-4 h-1 overflow-hidden rounded-full bg-char/10 sm:mx-8" aria-hidden>
-        <div
-          className="h-full rounded-full bg-flame transition-[width] duration-150"
-          style={{ width: `${Math.max(8, progress * 100)}%` }}
-        />
       </div>
     </div>
   );
 }
 
-function SlideCard({ src, alt, index, total }: { src: string; alt: string; index: number; total: number }) {
+function SlideCard({ src, alt, eager = false }: { src: string; alt: string; eager?: boolean }) {
   return (
     <figure className="glass-soft w-[72vw] max-w-[340px] shrink-0 rounded-[24px] p-2.5 sm:w-[320px]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
         alt={alt}
-        loading="lazy"
+        width={1080}
+        height={1350}
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : "auto"}
+        decoding="async"
         draggable={false}
-        className="block aspect-[4/5] w-full select-none rounded-[16px] object-contain"
+        className="block aspect-[4/5] w-full select-none rounded-[16px] bg-cream object-contain"
       />
-      <figcaption className="flex items-center justify-between px-2 pb-1 pt-2.5 text-xs font-bold uppercase tracking-[0.2em] text-smoke">
-        <span>
-          Slide {index + 1} / {total}
-        </span>
-        <span className="text-flame">Swipe →</span>
-      </figcaption>
     </figure>
   );
 }
@@ -252,6 +213,7 @@ function BrowserCard({
   line,
   href,
   domain,
+  eager = false,
 }: {
   src: string;
   alt: string;
@@ -259,6 +221,7 @@ function BrowserCard({
   line: string;
   href: string;
   domain: string;
+  eager?: boolean;
 }) {
   const external = href.startsWith("http");
   return (
@@ -282,9 +245,13 @@ function BrowserCard({
       <img
         src={src}
         alt={alt}
-        loading="lazy"
+        width={1440}
+        height={900}
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : "auto"}
+        decoding="async"
         draggable={false}
-        className="block aspect-[16/10] w-full select-none rounded-[16px] object-contain"
+        className="block aspect-[16/10] w-full select-none rounded-[16px] bg-cream object-contain"
       />
       <span className="block px-2 pb-1 pt-3">
         <span className="font-display block text-lg uppercase leading-tight text-char">{title}</span>
@@ -313,7 +280,7 @@ export function Works() {
                 Work that <span className="text-flame">wins clients</span>
               </>
             }
-            sub="Full frames, nothing cropped. Swipe each row."
+            sub="Full frames, nothing cropped."
           />
         </div>
 
@@ -324,7 +291,7 @@ export function Works() {
             line="Daily trading lessons on X. Built to be saved."
           >
             {FAITH_SLIDES.map((src, i) => (
-              <SlideCard key={src} src={src} alt={`Faith Forex carousel slide ${i + 1}`} index={i} total={6} />
+              <SlideCard key={src} src={src} alt={`Faith Forex carousel design ${i + 1}`} eager={i < 2} />
             ))}
             <a
               href="https://x.com/Faithfundedx/status/2135112993059078387"
@@ -348,7 +315,7 @@ export function Works() {
             line="The Joseph launch carousel. One idea per slide."
           >
             {JOSEPH_SLIDES.map((src, i) => (
-              <SlideCard key={src} src={src} alt={`Build Kingdom Millions Joseph carousel slide ${i + 1}`} index={i} total={6} />
+              <SlideCard key={src} src={src} alt={`Build Kingdom Millions Joseph carousel design ${i + 1}`} eager={i < 2} />
             ))}
             <a
               href="https://www.instagram.com/p/DhNS8y6gPxe/"
@@ -374,7 +341,10 @@ export function Works() {
                 alt="The 2027 Workflow LinkedIn flyer, full frame"
                 loading="lazy"
                 draggable={false}
-                className="block aspect-[4/5] w-full select-none rounded-[16px] object-contain"
+                width={1080}
+                height={1350}
+                decoding="async"
+                className="block aspect-[4/5] w-full select-none rounded-[16px] bg-cream object-contain"
               />
               <figcaption className="px-2 pb-1 pt-3">
                 <span className="font-display block text-lg uppercase leading-tight text-char">
@@ -404,7 +374,7 @@ export function Works() {
             </a>
           </RowShell>
 
-          <RowShell chip="Reels" title="Reels and Short-Form" line="Hooks in 3 seconds. Retention to the last frame.">
+          <RowShell chip="9:16 Video" title="Reels and Short-Form" line="Hooks in 3 seconds. Retention to the last frame." tone="cream">
             <ReelCard
               src="/works/gods-generals.mp4"
               poster="/works/gods-generals-poster.jpg"
@@ -425,6 +395,9 @@ export function Works() {
               title="Kinetic Cutout Edit"
               line="Fast cutouts. Eyes locked to the end."
             />
+          </RowShell>
+
+                    <RowShell chip="Square Video" title="Square Motion" line="Built for the feed. Impossible to ignore." tone="dark">
             <ReelCard
               src="/works/red-edit.mp4"
               poster="/works/red-edit-poster.jpg"
@@ -432,9 +405,26 @@ export function Works() {
               line="Red on black type that demands the next second."
               square
             />
+            <a
+              href={`${WA}/2349032811254?text=${encodeURIComponent("Hi Dev, I need square video editing for my feed.")}`}
+              target="_blank"
+              rel="noreferrer"
+              draggable={false}
+              className="glass-dark flex w-[72vw] max-w-[340px] shrink-0 flex-col items-start justify-end rounded-[24px] p-6 sm:w-[320px]"
+            >
+              <span className="font-display text-3xl uppercase leading-tight text-paper">
+                Your feed, louder
+              </span>
+              <span className="mt-2 text-sm font-medium text-paper/65">
+                Square edits that stop thumbs mid-scroll.
+              </span>
+              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-flame px-5 py-2.5 text-sm font-bold text-white">
+                Start square →
+              </span>
+            </a>
           </RowShell>
 
-          <RowShell chip="Widescreen Video" title="16:9 Motion" line="Wide-format idents and motion for screens.">
+          <RowShell chip="16:9 Video" title="Widescreen Motion" line="Wide-format idents and motion for screens.">
             <div className="glass-soft w-[92vw] max-w-[760px] shrink-0 rounded-[24px] p-2.5 sm:w-[720px]">
               <AutoVideo
                 src="/works/aimcrea8-ident-16x9.mp4"
@@ -475,6 +465,7 @@ export function Works() {
               line="AI JAMB prep that turns visits into signups."
               href="https://christone.xyz"
               domain="christone.xyz"
+              eager
             />
             <BrowserCard
               src="/works/site-exambra.jpg"
@@ -483,6 +474,7 @@ export function Works() {
               line="Pass JAMB with an AI that understands you."
               href="https://exambra.xyz"
               domain="exambra.xyz"
+              eager
             />
             <BrowserCard
               src="/works/site-wecarercdhub.jpg"
@@ -491,6 +483,7 @@ export function Works() {
               line="Expert support. Stronger applications."
               href="https://wecarercdhub.com"
               domain="wecarercdhub.com"
+              eager
             />
             <BrowserCard
               src="/works/site-sirtimosamedia.jpg"
